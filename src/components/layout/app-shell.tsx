@@ -11,42 +11,70 @@ import { Logo } from "./logo";
 
 type Props = {
   items: AppNavItem[];
-  user: { name: string; email: string; role: "BUYER" | "SUPPLIER"; company: string };
+  user: {
+    name: string;
+    email: string;
+    role: "BUYER" | "SUPPLIER";
+    company: string;
+  };
   badges?: Partial<Record<AppNavItem["label"], number>>;
   footerLink?: { href: string; label: string };
   children: ReactNode;
 };
 
 /** Workspace layout for both roles: sidebar on desktop, drawer on mobile. */
-export async function AppShell({ items, user, badges, footerLink, children }: Props) {
+export async function AppShell({
+  items,
+  user,
+  badges,
+  footerLink,
+  children,
+}: Props) {
   const t = await getTranslations("AppNav");
   const tn = await getTranslations("Nav");
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-surface px-4 py-5 lg:flex">
-        <Logo className="px-2" />
-        <div className="mt-6 rounded-xl bg-surface-2 px-3 py-2.5">
-          <p className="truncate text-sm font-semibold">{user.company}</p>
-          <p className="text-xs text-muted">{user.role === "BUYER" ? tn("buyerAccount") : tn("supplierAccount")}</p>
-        </div>
-        <nav aria-label={t("workspace")} className="mt-6 flex-1">
-          <AppSidebarNav items={items} badges={badges} />
-        </nav>
-        <div className="space-y-1 border-t border-line pt-4 text-sm">
-          {footerLink && (
-            <Link href={footerLink.href} className="flex items-center justify-between rounded-lg px-3 py-2 text-bark-700 hover:bg-surface-2">
-              {footerLink.label} <ArrowUpRight className="size-4" aria-hidden />
+      {/* Outer aside stretches the full page height (background); the inner panel stays in view. */}
+      <aside className="hidden w-64 shrink-0 border-r border-line bg-surface lg:block">
+        <div className="sticky top-0 flex h-screen flex-col px-4 py-5">
+          <Logo className="px-2" />
+          <div className="mt-6 rounded-xl bg-surface-2 px-3 py-2.5">
+            <p className="truncate text-sm font-semibold">{user.company}</p>
+            <p className="text-xs text-muted">
+              {user.role === "BUYER"
+                ? tn("buyerAccount")
+                : tn("supplierAccount")}
+            </p>
+          </div>
+          <nav aria-label={t("workspace")} className="mt-6 flex-1">
+            <AppSidebarNav items={items} badges={badges} />
+          </nav>
+          <div className="space-y-1 border-t border-line pt-4 text-sm">
+            {footerLink && (
+              <Link
+                href={footerLink.href}
+                className="flex items-center justify-between rounded-lg px-3 py-2 text-bark-700 hover:bg-surface-2"
+              >
+                {footerLink.label}{" "}
+                <ArrowUpRight className="size-4" aria-hidden />
+              </Link>
+            )}
+            <Link
+              href="/"
+              className="flex items-center justify-between rounded-lg px-3 py-2 text-bark-700 hover:bg-surface-2"
+            >
+              {t("backToSite")} <ArrowUpRight className="size-4" aria-hidden />
             </Link>
-          )}
-          <Link href="/" className="flex items-center justify-between rounded-lg px-3 py-2 text-bark-700 hover:bg-surface-2">
-            {t("backToSite")} <ArrowUpRight className="size-4" aria-hidden />
-          </Link>
+          </div>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-canvas/90 px-4 backdrop-blur sm:px-6 lg:px-10">
-          <a href="#main" className="sr-only focus:not-sr-only focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm">
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm"
+          >
             {tn("skipToContent")}
           </a>
           <AppMobileNav items={items} badges={badges} />
@@ -58,7 +86,10 @@ export async function AppShell({ items, user, badges, footerLink, children }: Pr
             <UserMenu name={user.name} email={user.email} role={user.role} />
           </div>
         </header>
-        <main id="main" className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+        <main
+          id="main"
+          className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10"
+        >
           {children}
         </main>
       </div>

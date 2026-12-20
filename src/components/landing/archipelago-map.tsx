@@ -1,48 +1,100 @@
-/*
- * Stylised (not geographic) map of the archipelago. Pins are placed per
- * province and sized by the live number of published supplier profiles.
- */
-const PIN: Record<string, [number, number]> = {
-  Aceh: [48, 46], "North Sumatra": [78, 76], "West Sumatra": [96, 112], Riau: [118, 92], "Riau Islands": [150, 70],
-  Jambi: [126, 122], Bengkulu: [118, 142], "South Sumatra": [142, 140], "Bangka Belitung": [172, 122], Lampung: [160, 166],
-  Banten: [180, 182], "DKI Jakarta": [192, 178], "West Java": [208, 186], "Central Java": [240, 188], "DI Yogyakarta": [238, 197],
-  "East Java": [282, 193], Bali: [318, 198], "West Nusa Tenggara": [342, 201], "East Nusa Tenggara": [384, 207],
-  "West Kalimantan": [214, 92], "Central Kalimantan": [250, 112], "South Kalimantan": [276, 128], "East Kalimantan": [288, 78],
-  "North Kalimantan": [272, 46], "North Sulawesi": [412, 100], Gorontalo: [394, 106], "Central Sulawesi": [366, 112],
-  "West Sulawesi": [350, 134], "South Sulawesi": [356, 156], "Southeast Sulawesi": [396, 150], Maluku: [452, 138],
-  "North Maluku": [446, 96], "West Papua": [496, 112], "Southwest Papua": [490, 124], Papua: [548, 130],
-  "Central Papua": [530, 140], "Highland Papua": [552, 146], "South Papua": [560, 162],
+import { GRATICULE_PATH, INDONESIA_PATH, ISLAND_LABELS, MAP_SIZE, NEIGHBOUR_PATH, PROVINCE_PINS, SEA_LABELS } from "./indonesia-map-data";
+
+const ID_NAMES: Record<string, string> = {
+  Sumatra: "Sumatera",
+  Java: "Jawa",
+  "Indian Ocean": "Samudra Hindia",
+  "Java Sea": "Laut Jawa",
+  "Banda Sea": "Laut Banda",
+  "Pacific Ocean": "Samudra Pasifik",
+  "South China Sea": "Laut Cina Selatan",
 };
 
-export function ArchipelagoMap({ counts, label }: { counts: { province: string; count: number }[]; label: string }) {
+type Props = {
+  counts: { province: string; count: number }[];
+  label: string;
+  legend: string;
+  source: string;
+  locale: string;
+};
+
+/**
+ * Geographic map of Indonesia (Natural Earth coastlines, Mercator) with one pin
+ * per province that has published supplier profiles, placed at the provincial
+ * capital and sized by the live count.
+ */
+export function ArchipelagoMap({ counts, label, legend, source, locale }: Props) {
+  const name = (n: string) => (locale === "id" ? (ID_NAMES[n] ?? n) : n);
   const max = Math.max(1, ...counts.map((c) => c.count));
+  const pins = counts
+    .filter((c) => c.count > 0 && PROVINCE_PINS[c.province])
+    .sort((a, b) => a.count - b.count); // big pins drawn last, on top
+
   return (
-    <svg viewBox="0 0 600 240" role="img" aria-label={label} className="h-auto w-full">
-      <g strokeLinecap="round" strokeLinejoin="round" fill="none">
-        <path d="M42 40 L150 152" stroke="#ABC270" strokeOpacity="0.55" strokeWidth="30" />
-        <path d="M176 183 L300 194" stroke="#ABC270" strokeOpacity="0.55" strokeWidth="15" />
-        <path d="M362 72 L374 122 L352 162 M374 122 L414 102 M374 122 L400 152" stroke="#FEC868" strokeOpacity="0.75" strokeWidth="12" />
-        <path d="M486 118 Q530 96 572 132 Q548 168 500 140 Z" fill="#FDA769" fillOpacity="0.45" stroke="#FDA769" strokeOpacity="0.45" strokeWidth="8" />
-      </g>
-      <ellipse cx="252" cy="92" rx="56" ry="50" fill="#ABC270" fillOpacity="0.4" />
-      {[[318, 198, 6], [340, 201, 6], [362, 204, 5], [386, 207, 7], [446, 96, 5], [452, 138, 6], [168, 120, 5]].map(([x, y, r], i) => (
-        <circle key={i} cx={x} cy={y} r={r} fill="#FEC868" fillOpacity="0.7" />
+    <svg viewBox={`0 0 ${MAP_SIZE.width} ${MAP_SIZE.height}`} role="img" aria-label={label} className="h-auto w-full">
+      <defs>
+        <linearGradient id="map-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#F6F3EA" />
+          <stop offset="1" stopColor="#EFEADD" />
+        </linearGradient>
+        <pattern id="map-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#473C33" strokeOpacity="0.07" strokeWidth="2" />
+        </pattern>
+      </defs>
+
+      <rect width={MAP_SIZE.width} height={MAP_SIZE.height} rx="18" fill="url(#map-sea)" />
+      <path d={GRATICULE_PATH} fill="none" stroke="#473C33" strokeOpacity="0.08" strokeDasharray="2 5" />
+
+      {SEA_LABELS.map((s) => (
+        <text key={s.name} x={s.at[0]} y={s.at[1]} textAnchor="middle" fontSize="13" fontStyle="italic" fill="#8a8273" letterSpacing="1.5" className="font-serif">
+          {name(s.name)}
+        </text>
       ))}
-      {counts.map(({ province, count }) => {
-        const pos = PIN[province];
-        if (!pos) return null;
-        const r = 5 + (count / max) * 6;
+
+      {/* Neighbouring countries, for context only */}
+      <path d={NEIGHBOUR_PATH} fill="#E4DED0" />
+      <path d={NEIGHBOUR_PATH} fill="url(#map-hatch)" />
+
+      {/* Indonesia */}
+      <path d={INDONESIA_PATH} fill="#DCE7BE" stroke="#7d9147" strokeWidth="0.8" strokeLinejoin="round" />
+
+      {ISLAND_LABELS.map((l) => (
+        <text key={l.name} x={l.at[0]} y={l.at[1]} textAnchor="middle" fontSize="12" fontWeight="600" letterSpacing="2" fill="#5f6f36" fillOpacity="0.85" style={{ textTransform: "uppercase" }}>
+          {name(l.name)}
+        </text>
+      ))}
+
+      {pins.map(({ province, count }) => {
+        const [x, y] = PROVINCE_PINS[province];
+        const r = 9 + (count / max) * 7;
         return (
           <g key={province}>
             <title>{`${province}: ${count}`}</title>
-            <circle cx={pos[0]} cy={pos[1]} r={r + 4} fill="#473C33" fillOpacity="0.12" />
-            <circle cx={pos[0]} cy={pos[1]} r={r} fill="#473C33" stroke="#FAF9F4" strokeWidth="2" />
-            <text x={pos[0]} y={pos[1] + 3.5} textAnchor="middle" fontSize="9" fontWeight="700" fill="#FAF9F4">
+            <circle cx={x} cy={y} r={r + 7} fill="#FEC868" fillOpacity="0.35" />
+            <circle cx={x} cy={y} r={r} fill="#473C33" stroke="#FFFFFF" strokeWidth="2.5" />
+            <text x={x} y={y + 4.5} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#FFFFFF">
               {count}
             </text>
           </g>
         );
       })}
+
+      {/* Legend + north arrow */}
+      <g transform={`translate(24 ${MAP_SIZE.height - 30})`}>
+        <circle cx="8" cy="0" r="8" fill="#473C33" stroke="#FFFFFF" strokeWidth="2" />
+        <text x="24" y="4.5" fontSize="13" fill="#473C33">
+          {legend}
+        </text>
+      </g>
+      <text x={MAP_SIZE.width - 20} y={MAP_SIZE.height - 18} textAnchor="end" fontSize="10.5" fill="#8a8273">
+        {source}
+      </text>
+      <g transform={`translate(${MAP_SIZE.width - 36} 40)`} fill="#473C33">
+        <path d="M0 -16 L7 6 L0 2 L-7 6 Z" />
+        <text y="22" textAnchor="middle" fontSize="11" fontWeight="700">
+          N
+        </text>
+      </g>
     </svg>
   );
 }

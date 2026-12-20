@@ -8,7 +8,6 @@ All photos are from [Unsplash](https://unsplash.com) and used under the [Unsplas
 | File | Source |
 |---|---|
 | `public/images/hero/main.jpg` | https://images.unsplash.com/photo-1574943320219-553eb213f72d |
-| `public/images/hero/port.jpg` | https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3 |
 | `public/images/cta/supplier.jpg` | https://images.unsplash.com/photo-1584184924103-e310d9dc82fc |
 | `public/images/categories/agriculture-food.jpg` | https://images.unsplash.com/photo-1532336414038-cf19250c5757 |
 | `public/images/categories/coffee-cocoa.jpg` | https://images.unsplash.com/photo-1524350876685-274059332603 |

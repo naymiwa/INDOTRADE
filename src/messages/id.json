@@ -138,7 +138,7 @@
     "supplierCtaPoint2": "Unggah izin dan sertifikat dengan kontrol visibilitas",
     "supplierCtaPoint3": "Balas RFQ dengan penawaran terstruktur",
     "mapTitle": "Lokasi supplier kami",
-    "mapLabel": "Peta stilistik Indonesia dengan jumlah profil supplier per provinsi",
+    "mapLabel": "Peta Indonesia yang menunjukkan jumlah profil supplier di setiap provinsi",
     "mapNote": "Jumlah profil terbit per provinsi secara langsung, termasuk profil demo. Tidak berskala.",
     "browseAll": "Lihat semua produk",
     "allSuppliers": "Lihat semua supplier",
@@ -146,7 +146,6 @@
     "heroTitleA": "Temukan Indonesia.",
     "heroTitleB": "Sourcing dengan Yakin.",
     "heroPhotoAlt": "Panen kopi di Indonesia",
-    "heroPortAlt": "Kontainer di pelabuhan",
     "heroAgentTitle": "Agen Sourcing AI",
     "heroAgentText": "Draf RFQ siap, menunggu persetujuan Anda",
     "categoriesEyebrow": "Kategori",
@@ -181,7 +180,9 @@
     "mockMatches": "Supplier dicocokkan dari kategori, kapasitas, dan dokumen",
     "mockWaiting": "Draf siap. Tinjau dulu.",
     "mockApprove": "Setujui & kirim",
-    "supplierCtaAlt": "Perajin Indonesia sedang bekerja"
+    "supplierCtaAlt": "Perajin Indonesia sedang bekerja",
+    "mapLegend": "Profil supplier per provinsi",
+    "mapSource": "Garis pantai: Natural Earth"
   },
   "BuyerBusinessType": {
     "importer": "Importir",

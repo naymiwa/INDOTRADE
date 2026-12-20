@@ -9,11 +9,10 @@ type Props = {
   agentTitle: string;
   agentText: string;
   photoAlt: string;
-  portAlt: string;
 };
 
 /** Photo collage with floating cards. Numbers come from the live database. */
-export function HeroVisual({ suppliersLabel, provincesLabel, initials, agentTitle, agentText, photoAlt, portAlt }: Props) {
+export function HeroVisual({ suppliersLabel, provincesLabel, initials, agentTitle, agentText, photoAlt }: Props) {
   return (
     <div className="relative mx-auto w-full max-w-[560px] lg:mx-0 lg:ml-auto">
       {/* Sun disc behind the photo */}
@@ -21,10 +20,6 @@ export function HeroVisual({ suppliersLabel, provincesLabel, initials, agentTitl
 
       <div className="relative ml-[8%] aspect-[4/5] w-[78%] overflow-hidden rounded-[32px] shadow-[0_24px_60px_rgb(71_60_51/0.22)]">
         <Image src={HERO_PHOTOS.main} alt={photoAlt} fill priority sizes="(min-width: 1024px) 440px, 78vw" className="object-cover" />
-      </div>
-
-      <div className="absolute bottom-[6%] left-0 aspect-[4/3] w-[38%] overflow-hidden rounded-3xl border-4 border-canvas shadow-[var(--shadow-pop)]">
-        <Image src={HERO_PHOTOS.port} alt={portAlt} fill sizes="220px" className="object-cover" />
       </div>
 
       {/* Floating card: live supplier count */}
@@ -46,7 +41,7 @@ export function HeroVisual({ suppliersLabel, provincesLabel, initials, agentTitl
       </div>
 
       {/* Floating card: the human-in-the-loop agent */}
-      <div className="animate-float-delayed absolute -right-1 bottom-[22%] w-[230px] rounded-2xl border border-line bg-surface/95 p-4 shadow-[var(--shadow-pop)] backdrop-blur sm:right-[-4%]">
+      <div className="animate-float-delayed absolute -right-1 bottom-[10%] w-[230px] rounded-2xl border border-line bg-surface/95 p-4 shadow-[var(--shadow-pop)] backdrop-blur sm:right-[-4%]">
         <div className="flex items-center gap-2">
           <span className="grid size-8 place-items-center rounded-lg bg-bark-800 text-sun-300">
             <Bot className="size-4" aria-hidden />

@@ -90,7 +90,6 @@ export default async function HomePage() {
             agentTitle={t("heroAgentTitle")}
             agentText={t("heroAgentText")}
             photoAlt={t("heroPhotoAlt")}
-            portAlt={t("heroPortAlt")}
           />
         </Container>
       </section>
@@ -175,26 +174,26 @@ export default async function HomePage() {
       {/* ── Live stats + map ─────────────────────────────────── */}
       <section className="pb-16 md:pb-24" aria-labelledby="stats-title">
         <Container>
-          <div className="overflow-hidden rounded-[32px] bg-bark-800 text-white">
-            <div className="grid gap-10 p-8 md:p-12 lg:grid-cols-[1fr_1.2fr] lg:items-center">
-              <div>
-                <h2 id="stats-title" className="text-3xl font-semibold tracking-tight md:text-4xl">
-                  {t("statsTitle")}
-                </h2>
-                <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8">
-                  {bigStats.map((s) => (
-                    <div key={s.label} className="flex flex-col border-l-2 border-sun-400 pl-4">
-                      <dt className="text-sm text-white/70">{s.label}</dt>
-                      <dd className="order-first text-4xl font-bold tracking-tight text-sun-300 md:text-5xl">{formatNumber(s.value, locale)}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p className="mt-8 text-xs text-white/55">{t("statsNote")}</p>
-              </div>
-              <div className="rounded-3xl bg-[#FAF9F4] p-4 md:p-6">
-                <ArchipelagoMap counts={provinces} label={t("mapLabel")} />
+          <div className="overflow-hidden rounded-[32px] bg-bark-800 p-6 text-white md:p-10">
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+              <h2 id="stats-title" className="max-w-sm text-3xl font-semibold tracking-tight md:text-4xl">
+                {t("statsTitle")}
+              </h2>
+              <dl className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4">
+                {bigStats.map((s) => (
+                  <div key={s.label} className="flex flex-col border-l-2 border-sun-400 pl-4">
+                    <dt className="text-sm text-white/70">{s.label}</dt>
+                    <dd className="order-first text-4xl font-bold tracking-tight text-sun-300">{formatNumber(s.value, locale)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="mt-8 overflow-x-auto rounded-3xl">
+              <div className="min-w-[680px]">
+                <ArchipelagoMap counts={provinces} label={t("mapLabel")} legend={t("mapLegend")} source={t("mapSource")} locale={locale} />
               </div>
             </div>
+            <p className="mt-4 text-xs text-white/55">{t("statsNote")}</p>
           </div>
         </Container>
       </section>

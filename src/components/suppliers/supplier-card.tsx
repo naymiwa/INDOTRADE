@@ -1,15 +1,8 @@
-/* eslint-disable @next/next/no-img-element -- product photos come from our own /api/files route */
-import {
-  ArrowRight,
-  Factory,
-  MapPin,
-  PackageCheck,
-} from "lucide-react";
+import { ArrowRight, Factory, MapPin, PackageCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { categoryName } from "@/lib/catalog/categories";
-import { categoryPhoto } from "@/lib/catalog/photos";
 import { useLabel } from "@/lib/i18n/labels";
 import type { SupplierCard as SupplierCardData } from "@/lib/services/suppliers";
 import { formatNumber } from "@/lib/utils/format";
@@ -28,35 +21,19 @@ export function SupplierCard({ supplier }: { supplier: SupplierCardData }) {
     supplier.evidenceLevel === "none" ? null : supplier.evidenceLevel;
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-pop)]">
-      <div className="relative h-40 overflow-hidden bg-surface-2">
-        <img
-          src={
-            supplier.coverImageId
-              ? `/api/files/${supplier.coverImageId}`
-              : categoryPhoto(supplier.categories[0]?.slug ?? "other-products")
-          }
-          alt=""
-          loading="lazy"
-          className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        {supplier.isDemo && (
-          <Badge
-            tone="demo"
-            title={tc("demoProfile")}
-            className="absolute right-3 top-3 bg-surface/95"
-          >
-            {tc("demo")}
-          </Badge>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col p-5 pt-0">
-        <header className="relative z-10 -mt-7 flex items-end gap-3">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-pop)]">
+      <div className="flex flex-1 flex-col p-5">
+        <header className="flex items-start justify-between gap-3">
           <SupplierAvatar
             name={supplier.companyName}
             logoFileId={supplier.logoFileId}
-            className="size-14 rounded-2xl border-4 border-surface text-base"
+            className="size-12 rounded-2xl text-base"
           />
+          {supplier.isDemo && (
+            <Badge tone="demo" title={tc("demoProfile")}>
+              {tc("demo")}
+            </Badge>
+          )}
         </header>
         <div className="mt-3 min-w-0">
           <h3 className="text-[17px] font-semibold leading-snug text-ink">

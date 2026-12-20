@@ -7,7 +7,6 @@ import type { CategorySlug } from "./categories";
  */
 export const HERO_PHOTOS = {
   main: "/images/hero/main.jpg",
-  port: "/images/hero/port.jpg",
 } as const;
 
 export const CTA_PHOTO = "/images/cta/supplier.jpg";

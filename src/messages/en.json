@@ -138,7 +138,7 @@
     "supplierCtaPoint2": "Upload licences and certificates with visibility control",
     "supplierCtaPoint3": "Respond to RFQs with structured quotations",
     "mapTitle": "Where our suppliers are",
-    "mapLabel": "Stylised map of Indonesia with the number of supplier profiles per province",
+    "mapLabel": "Map of Indonesia showing how many supplier profiles are in each province",
     "mapNote": "Live count of published profiles per province, including demo profiles. Not to scale.",
     "browseAll": "Browse all products",
     "allSuppliers": "See all suppliers",
@@ -146,7 +146,6 @@
     "heroTitleA": "Discover Indonesia.",
     "heroTitleB": "Source with Confidence.",
     "heroPhotoAlt": "Coffee harvest in Indonesia",
-    "heroPortAlt": "Shipping containers at a port",
     "heroAgentTitle": "AI Sourcing Agent",
     "heroAgentText": "RFQ draft ready, waiting for your approval",
     "categoriesEyebrow": "Categories",
@@ -181,7 +180,9 @@
     "mockMatches": "Suppliers matched on category, capacity and documents",
     "mockWaiting": "Draft ready. Review it first.",
     "mockApprove": "Approve & send",
-    "supplierCtaAlt": "Indonesian artisan at work"
+    "supplierCtaAlt": "Indonesian artisan at work",
+    "mapLegend": "Supplier profiles per province",
+    "mapSource": "Coastlines: Natural Earth"
   },
   "BuyerBusinessType": {
     "importer": "Importer",
