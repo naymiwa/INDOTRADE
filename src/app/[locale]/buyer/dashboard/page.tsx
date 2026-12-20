@@ -142,7 +142,6 @@ export default async function BuyerDashboardPage() {
           {data.saved.length === 0 ? <PanelEmpty>{t("noSaved")}</PanelEmpty> : <SupplierList items={data.saved} demoLabel={tc("demo")} />}
         </Panel>
         <Panel title={t("recommended")}>
-          <p className="-mt-1 mb-3 text-xs text-muted">{data.recommended.basedOnHistory ? t("recommendedNote") : t("recommendedNoteNew")}</p>
           {data.recommended.items.length === 0 ? (
             <PanelEmpty
               action={

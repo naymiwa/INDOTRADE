@@ -44,7 +44,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/[local
 
   return (
     <Container className="py-10 md:py-14">
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader title={t("title")} />
 
       <form action="" method="get" className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
         <aside aria-label={tc("filters")}>
