@@ -82,7 +82,7 @@ export default async function SupplierDocumentsPage() {
       {docs.length === 0 ? (
         <EmptyState icon={FolderOpen} title={t("emptyTitle")} description={t("emptyText")} action={<DocumentUploadDialog />} />
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {docs.map((d) => {
             const VisIcon = VISIBILITY_ICONS[d.visibility];
             const expired = isExpired(d.expiryDate);

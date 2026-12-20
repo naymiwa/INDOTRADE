@@ -86,7 +86,7 @@ export default async function SupplierProductsPage(props: PageProps<"/[locale]/s
             ))}
           </nav>
 
-          <ul className="grid gap-3">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
             {shown.map((p) => (
               <li
                 key={p.id}

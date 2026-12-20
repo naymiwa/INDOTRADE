@@ -33,7 +33,7 @@ export const requiredInt = (max = 1_000_000_000) =>
   optionalInt(max).transform((v, ctx) => (v === null ? custom(ctx, "required") : v));
 
 /** Money with up to 2 decimals, optional. */
-const optionalMoney = z
+export const optionalMoney = z
   .string()
   .trim()
   .optional()
@@ -46,14 +46,14 @@ const optionalMoney = z
     return n;
   });
 
-const optionalOneOf = <T extends readonly [string, ...string[]]>(values: T) =>
+export const optionalOneOf = <T extends readonly [string, ...string[]]>(values: T) =>
   z
     .string()
     .optional()
     .transform((v) => (v ? v : null))
     .pipe(z.enum(values, { error: () => ({ message: "invalidOption" }) }).nullable());
 
-const optionalDate = z
+export const optionalDate = z
   .string()
   .trim()
   .optional()
@@ -63,7 +63,7 @@ const optionalDate = z
     return /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(d.getTime()) ? d : custom(ctx, "date");
   });
 
-const pick = <T extends readonly [string, ...string[]]>(values: T, max: number) =>
+export const pick = <T extends readonly [string, ...string[]]>(values: T, max: number) =>
   z.array(z.enum(values, { error: () => ({ message: "invalidOption" }) })).max(max, { error: "tooMany" });
 
 // ───────────────────────── Company profile ─────────────────────────

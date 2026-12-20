@@ -14,6 +14,7 @@ export function ConfirmButton({
   confirmLabel,
   successMessage,
   onConfirm,
+  confirmVariant = "danger",
 }: {
   trigger: ReactNode;
   title: string;
@@ -21,6 +22,7 @@ export function ConfirmButton({
   confirmLabel: string;
   successMessage: string;
   onConfirm: () => Promise<{ ok: boolean }>;
+  confirmVariant?: "danger" | "primary" | "dark";
 }) {
   const tc = useTranslations("Common");
   const te = useTranslations("Errors");
@@ -35,7 +37,7 @@ export function ConfirmButton({
             <Button variant="outline">{tc("cancel")}</Button>
           </DialogClose>
           <Button
-            variant="danger"
+            variant={confirmVariant}
             loading={pending}
             onClick={() =>
               start(async () => {
