@@ -1,4 +1,4 @@
-# PRD - Indotrade (PADECO 2026)
+# PRD - NusaSource (PADECO 2026)
 
 ## Problem Statement
 
@@ -38,7 +38,7 @@ Scope dibatasi supaya kebangun dan kedemoin dalam waktu lomba — fokus pada int
 
 - **Saudara AI** (YC): broker AI yang menghubungkan brand Amerika dengan pabrik Indonesia, sourcing $900rb+ untuk 40+ brand dalam 5 bulan — pembanding terdekat
 
-| Aspek | Saudara AI | Indotrade (kita) |
+| Aspek | Saudara AI | NusaSource (kita) |
 | --- | --- | --- |
 | Model | Broker manusia dibantu AI (full-service: spek, QC, timeline dikelola tim mereka) | AI chat self-serve: buyer deskripsikan kebutuhan, langsung dapat daftar produsen cocok |
 | Produsen yang dijangkau | Pabrik/manufaktur skala menengah-besar yang sudah mapan | UMKM kecil-menengah, termasuk long-tail oleh-oleh khas & kerajinan yang jarang dilirik broker besar |
