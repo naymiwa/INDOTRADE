@@ -17,4 +17,7 @@ export const BUYER_NAV: AppNavItem[] = [
 
 export const SUPPLIER_NAV: AppNavItem[] = [
   { href: "/supplier/dashboard", label: "overview", icon: "home", exact: true },
+  { href: "/supplier/products", label: "products", icon: "package" },
+  { href: "/supplier/documents", label: "documents", icon: "folder" },
+  { href: "/supplier/profile", label: "companyProfile", icon: "building" },
 ];

@@ -16,3 +16,5 @@ export type CategorySlug = (typeof CATEGORY_SEED)[number]["slug"];
 export function categoryName(c: { nameEn: string; nameId: string }, locale: string) {
   return locale === "id" ? c.nameId : c.nameEn;
 }
+
+export const CATEGORY_SLUGS = CATEGORY_SEED.map((c) => c.slug) as unknown as readonly [CategorySlug, ...CategorySlug[]];
