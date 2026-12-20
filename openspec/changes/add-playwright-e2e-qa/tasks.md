@@ -15,8 +15,8 @@
 
 ## 3. Public discovery and internationalization
 
-- [ ] 3.1 Add `tests/e2e/discovery.spec.ts` covering landing, supplier directory, product directory, supplier detail, category/search filters, and the localized not-found page for an unknown route; verify the spec passes.
-- [ ] 3.2 Add `tests/e2e/i18n.spec.ts` covering English-to-Indonesian language switching and preference persistence across navigation/reload; verify the spec passes.
+- [x] 3.1 Add `tests/e2e/discovery.spec.ts` covering landing, supplier directory, product directory, supplier detail, category/search filters, and the localized not-found page for an unknown route; verify the spec passes.
+- [x] 3.2 Add `tests/e2e/i18n.spec.ts` covering English-to-Indonesian language switching and preference persistence across navigation/reload; verify the spec passes.
 
 ## 4. Core buyer and supplier workflows
 
