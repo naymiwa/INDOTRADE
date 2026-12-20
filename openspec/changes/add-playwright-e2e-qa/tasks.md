@@ -20,8 +20,8 @@
 
 ## 4. Core buyer and supplier workflows
 
-- [ ] 4.1 Add `tests/e2e/buyer-workflow.spec.ts` covering saving/removing a supplier, RFQ validation errors, and creating/submitting an RFQ that appears in the buyer list and detail page; verify the spec passes.
-- [ ] 4.2 Add `tests/e2e/supplier-workflow.spec.ts` covering the demo supplier's incoming RFQ inbox, RFQ detail, quotation submission, and buyer visibility of the submitted quotation; verify the spec passes.
+- [x] 4.1 Add `tests/e2e/buyer-workflow.spec.ts` covering saving/removing a supplier, RFQ validation errors, and creating/submitting an RFQ that appears in the buyer list and detail page; verify the spec passes.
+- [x] 4.2 Add `tests/e2e/supplier-workflow.spec.ts` covering the demo supplier's incoming RFQ inbox, RFQ detail, quotation submission, and buyer visibility of the submitted quotation; verify the spec passes.
 
 ## 5. AI Sourcing Agent, responsive states, and full-suite verification
 
