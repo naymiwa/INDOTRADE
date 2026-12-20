@@ -24,7 +24,14 @@ export function countryName(code: string, locale: string) {
   }
 }
 
-export function sortedCountries(locale: string) {
+export type CountryOption = { code: string; name: string };
+
+/**
+ * Localised, sorted country list. Call it on the SERVER and pass the result to
+ * client components: browsers ship different ICU data than Node, so computing
+ * names on both sides causes hydration mismatches.
+ */
+export function sortedCountries(locale: string): CountryOption[] {
   return COUNTRY_CODES.map((code) => ({ code, name: countryName(code, locale) })).sort((a, b) =>
     a.name.localeCompare(b.name, locale),
   );

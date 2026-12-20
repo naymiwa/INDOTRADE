@@ -36,7 +36,7 @@ export function Field({ label, htmlFor, hint, error, optional, className, childr
 
 export function FormSection({ title, description, children }: { title: ReactNode; description?: ReactNode; children: ReactNode }) {
   return (
-    <fieldset className="grid gap-5 border-t border-line pt-6 first:border-t-0 first:pt-0 md:grid-cols-[220px_1fr] md:gap-8">
+    <fieldset className="grid gap-5 border-t border-line pt-6 first-of-type:border-t-0 first-of-type:pt-0 md:grid-cols-[220px_1fr] md:gap-8">
       <div>
         <legend className="text-[15px] font-semibold text-ink">{title}</legend>
         {description && <p className="mt-1 text-[13px] leading-relaxed text-muted">{description}</p>}
