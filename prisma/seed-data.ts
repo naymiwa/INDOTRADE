@@ -714,14 +714,14 @@ export const SUPPLIERS: SeedSupplier[] = [
 
 export const BUYERS = [
   {
-    email: "buyer@demo.indotrade.test",
+    email: "buyer@demo.nusasource.test",
     fullName: "Kenji Watanabe",
     companyName: "Sakura Natural Foods (Demo)",
     country: "JP",
     businessType: "importer",
   },
   {
-    email: "buyer2@demo.indotrade.test",
+    email: "buyer2@demo.nusasource.test",
     fullName: "Femke de Vries",
     companyName: "Noordzee Home Living (Demo)",
     country: "NL",

@@ -1,4 +1,4 @@
-// INDOTRADE data model
+// NusaSource data model
 // Rule of thumb: the database is the single source of truth for every
 // business fact (capacity, MOQ, documents, RFQ status). AI features may only
 // read from it or propose changes that a human confirms.

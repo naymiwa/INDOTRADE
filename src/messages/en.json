@@ -1,10 +1,10 @@
 {
   "Meta": {
-    "title": "INDOTRADE — Source from Indonesia with confidence",
+    "title": "NusaSource — Source from Indonesia with confidence",
     "description": "Discover Indonesian suppliers, compare sourcing information and send RFQs through one B2B sourcing platform."
   },
   "Common": {
-    "appName": "INDOTRADE",
+    "appName": "NusaSource",
     "tagline": "Discover Indonesia. Source with Confidence.",
     "demo": "Demo",
     "demoProfile": "Demo profile — fictional business for demonstration",
@@ -73,14 +73,14 @@
   },
   "Footer": {
     "about": "About",
-    "aboutText": "INDOTRADE helps international buyers discover, evaluate and contact suppliers from across Indonesia.",
+    "aboutText": "NusaSource helps international buyers discover, evaluate and contact suppliers from across Indonesia.",
     "platform": "Platform",
     "company": "Company",
     "contact": "Contact",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
-    "rights": "© {year} INDOTRADE. Built for PADECO 2026.",
-    "trustNote": "INDOTRADE does not certify suppliers. Review status shows what the platform has checked; always perform your own due diligence."
+    "rights": "© {year} NusaSource. Built for PADECO 2026.",
+    "trustNote": "NusaSource does not certify suppliers. Review status shows what the platform has checked; always perform your own due diligence."
   },
   "Errors": {
     "notFoundTitle": "Page not found",
@@ -108,7 +108,7 @@
     "categoriesTitle": "Explore products by category",
     "categoriesText": "From spice islands to furniture workshops — browse what Indonesian suppliers offer.",
     "categoryCount": "{count, plural, =0 {No listings yet} one {# product} other {# products}}",
-    "howTitle": "How INDOTRADE works",
+    "howTitle": "How NusaSource works",
     "howText": "A sourcing workflow built around clear information, not marketing claims.",
     "step1Title": "Discover",
     "step1Text": "Search by product, region, MOQ or capacity — or describe your need in plain language.",
@@ -119,7 +119,7 @@
     "featuredTitle": "Featured suppliers",
     "featuredText": "Profiles from different regions and industries.",
     "featuredEmpty": "No supplier profiles are published yet.",
-    "whyTitle": "Why source through INDOTRADE",
+    "whyTitle": "Why source through NusaSource",
     "why1Title": "Suppliers across the archipelago",
     "why1Text": "Find producers beyond Java — from Sumatra and Kalimantan to Bali and Sulawesi.",
     "why2Title": "Comparable sourcing data",
@@ -270,9 +270,9 @@
     "declared": "Supplier declared",
     "declaredHelp": "Stated by the supplier. No document has been provided.",
     "uploaded": "Document uploaded",
-    "uploadedHelp": "The supplier uploaded a document. INDOTRADE has not reviewed it yet.",
+    "uploadedHelp": "The supplier uploaded a document. NusaSource has not reviewed it yet.",
     "reviewed": "Document reviewed",
-    "reviewedHelp": "INDOTRADE checked the document is complete and readable. This is not a certification.",
+    "reviewedHelp": "NusaSource checked the document is complete and readable. This is not a certification.",
     "verified": "Independently verified",
     "verifiedHelp": "Confirmed with the issuing authority. The source is shown with the document.",
     "missing": "Information missing",
@@ -410,8 +410,8 @@
     "expired": "Expired"
   },
   "Pages": {
-    "aboutTitle": "About INDOTRADE",
-    "aboutBody": "INDOTRADE is a B2B sourcing platform that helps international buyers discover, evaluate and contact suppliers across Indonesia. It was built for the PADECO 2026 vibe-coding competition (Theme 01: Productivity & Social Business). Supplier profiles marked “Demo” are fictional and exist only to demonstrate the platform.",
+    "aboutTitle": "About NusaSource",
+    "aboutBody": "NusaSource is a B2B sourcing platform that helps international buyers discover, evaluate and contact suppliers across Indonesia. It was built for the PADECO 2026 vibe-coding competition (Theme 01: Productivity & Social Business). Supplier profiles marked “Demo” are fictional and exist only to demonstrate the platform.",
     "aboutPrinciples": "Our principles",
     "principle1": "Trust before hype — claims and evidence are always shown separately.",
     "principle2": "Buyer-first — the shortest path from a sourcing need to the right supplier.",
@@ -421,7 +421,7 @@
     "privacyTitle": "Privacy Policy",
     "privacyBody": "We store only what the platform needs: your account email, a hashed password, your profile and the RFQs, quotations and messages you create. Passwords are never stored in plain text. Supplier documents marked private are never shown to other users. We do not sell data. When the AI Sourcing Agent is used, the text you type is sent to the AI provider to generate a proposal; it is not used to make decisions without you.",
     "termsTitle": "Terms of Service",
-    "termsBody": "INDOTRADE connects buyers and suppliers but is not a party to any transaction. Indicative prices and AI suggestions are not binding offers. Review labels describe what the platform has checked and are not certifications. Users are responsible for the accuracy of the information they publish and for their own due diligence.",
+    "termsBody": "NusaSource connects buyers and suppliers but is not a party to any transaction. Indicative prices and AI suggestions are not binding offers. Review labels describe what the platform has checked and are not certifications. Users are responsible for the accuracy of the information they publish and for their own due diligence.",
     "prototypeNote": "Prototype notice: these texts are short placeholders written for a competition build, not legal advice."
   },
   "Validation": {
@@ -459,7 +459,7 @@
     "quoteLocked": "This quotation was already decided by the buyer and can no longer be changed."
   },
   "Auth": {
-    "loginTitle": "Sign in to INDOTRADE",
+    "loginTitle": "Sign in to NusaSource",
     "loginText": "Welcome back. Continue sourcing where you left off.",
     "email": "Work email",
     "password": "Password",
@@ -468,7 +468,7 @@
     "hidePassword": "Hide password",
     "signIn": "Sign in",
     "forgot": "Forgot password?",
-    "noAccount": "New to INDOTRADE?",
+    "noAccount": "New to NusaSource?",
     "createAccount": "Create an account",
     "invalidCredentials": "Email or password is incorrect.",
     "demoTitle": "Try the demo",
@@ -478,7 +478,7 @@
     "useAccount": "Use this account",
     "registerTitle": "Create your account",
     "registerText": "It takes a minute. You can complete your business details later.",
-    "roleQuestion": "How will you use INDOTRADE?",
+    "roleQuestion": "How will you use NusaSource?",
     "roleBuyer": "I'm a buyer",
     "roleBuyerText": "I want to find and source from Indonesian suppliers.",
     "roleSupplier": "I'm an Indonesian supplier",
@@ -725,7 +725,7 @@
     "ladderTitle": "How buyers read your evidence",
     "who_declared": "You: tick it in your profile",
     "who_uploaded": "You: upload a document here",
-    "who_reviewed": "INDOTRADE review · coming soon",
+    "who_reviewed": "NusaSource review · coming soon",
     "who_verified": "Issuer check · coming soon",
     "unbackedTitle": "Claims without a document",
     "unbackedText": "You declared these in your profile. Upload a document and link it to the claim.",
@@ -753,7 +753,7 @@
     "number": "Document number",
     "issueDate": "Issue date",
     "expiryDate": "Expiry date",
-    "uploadNote": "New documents are labelled “Document uploaded”. INDOTRADE does not verify them yet, and buyers see that clearly.",
+    "uploadNote": "New documents are labelled “Document uploaded”. NusaSource does not verify them yet, and buyers see that clearly.",
     "upload": "Upload document",
     "uploadTitle": "Upload a document",
     "uploadText": "Licences, registrations, certificates or test reports.",
@@ -839,7 +839,7 @@
     "closedToast": "RFQ closed",
     "accept": "Accept",
     "acceptTitle": "Accept the quotation from {supplier}?",
-    "acceptText": "This closes the RFQ: other open quotations are declined and the supplier is told they won. Contracts and payment happen outside INDOTRADE.",
+    "acceptText": "This closes the RFQ: other open quotations are declined and the supplier is told they won. Contracts and payment happen outside NusaSource.",
     "acceptedToast": "Quotation from {supplier} accepted",
     "shortlist": "Shortlist",
     "shortlistName": "Shortlist {supplier}",
