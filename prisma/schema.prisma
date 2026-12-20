@@ -1,0 +1,453 @@
+// INDOTRADE data model
+// Rule of thumb: the database is the single source of truth for every
+// business fact (capacity, MOQ, documents, RFQ status). AI features may only
+// read from it or propose changes that a human confirms.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum Role {
+  BUYER
+  SUPPLIER
+}
+
+enum Locale {
+  en
+  id
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum Availability {
+  AVAILABLE
+  LIMITED
+  MADE_TO_ORDER
+  UNAVAILABLE
+}
+
+enum DocumentType {
+  BUSINESS_LICENSE
+  TAX_REGISTRATION
+  EXPORT_REGISTRATION
+  HALAL
+  ORGANIC
+  FOOD_SAFETY
+  ISO
+  TIMBER_LEGALITY
+  PRODUCT_TEST
+  OTHER
+}
+
+/// Evidence ladder. "VERIFIED" may only be set by a platform reviewer and
+/// must carry a verificationSource. Suppliers can only create UPLOADED.
+enum ReviewStatus {
+  UPLOADED
+  REVIEWED
+  VERIFIED
+  REJECTED
+}
+
+enum DocumentVisibility {
+  PUBLIC // metadata + file visible to everyone
+  BUYERS // metadata public, file only for signed-in buyers
+  PRIVATE // hidden from everyone except the supplier
+}
+
+enum FilePurpose {
+  PRODUCT_IMAGE
+  LOGO
+  DOCUMENT
+}
+
+enum RfqStatus {
+  DRAFT
+  OPEN
+  RESPONSES_RECEIVED
+  UNDER_REVIEW
+  ACCEPTED
+  CLOSED
+}
+
+enum RfqVisibility {
+  CATEGORY // every published supplier in the RFQ category is invited
+  INVITED // only suppliers the buyer picked
+}
+
+enum RfqOrigin {
+  MANUAL
+  AGENT
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum QuotationStatus {
+  SUBMITTED
+  SHORTLISTED
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+}
+
+// ───────────────────────────── Accounts ─────────────────────────────
+
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  passwordHash      String
+  role              Role
+  preferredLanguage Locale   @default(en)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  sessions        Session[]
+  buyerProfile    BuyerProfile?
+  supplierProfile SupplierProfile?
+  messages        Message[]
+  files           StoredFile[]
+}
+
+/// The cookie holds a random token; only its SHA-256 hash is stored here,
+/// so a database leak does not leak usable sessions.
+model Session {
+  id        String   @id // sha256(token)
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model BuyerProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  fullName     String
+  companyName  String
+  country      String
+  businessType String
+  phone        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rfqs           Rfq[]
+  savedSuppliers SavedSupplier[]
+  conversations  Conversation[]
+  agentRuns      AgentRun[]
+}
+
+model SupplierProfile {
+  id                     String            @id @default(cuid())
+  userId                 String            @unique
+  contactName            String
+  companyName            String
+  slug                   String            @unique
+  description            String?
+  province               String
+  city                   String?
+  businessType           String
+  yearEstablished        Int?
+  website                String?
+  employeeRange          String?
+  /// Free-text capacity statement plus a normalised number for filtering.
+  monthlyCapacity        Int?
+  capacityUnit           String?
+  facilities             String?
+  customization          String?
+  /// Supplier-declared, NOT verified. Evidence lives in SupplierDocument.
+  declaredCertifications String[]
+  /// Supplier-declared export destinations (ISO country names).
+  exportMarkets          String[]
+  status                 PublicationStatus @default(DRAFT)
+  isDemo                 Boolean           @default(false)
+  logoFileId             String?           @unique
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logo          StoredFile?        @relation("SupplierLogo", fields: [logoFileId], references: [id], onDelete: SetNull)
+  categories    Category[]
+  products      Product[]
+  documents     SupplierDocument[]
+  rfqInvites    RfqInvite[]
+  quotations    Quotation[]
+  savedBy       SavedSupplier[]
+  conversations Conversation[]
+
+  @@index([status, province])
+}
+
+// ───────────────────────────── Catalogue ─────────────────────────────
+
+model Category {
+  id        String  @id @default(cuid())
+  slug      String  @unique
+  nameEn    String
+  nameId    String
+  sortOrder Int     @default(0)
+  parentId  String?
+
+  parent    Category?         @relation("CategoryTree", fields: [parentId], references: [id])
+  children  Category[]        @relation("CategoryTree")
+  products  Product[]
+  suppliers SupplierProfile[]
+  rfqs      Rfq[]
+}
+
+model Product {
+  id              String            @id @default(cuid())
+  supplierId      String
+  categoryId      String
+  name            String
+  slug            String
+  description     String
+  origin          String
+  moq             Int
+  moqUnit         String
+  priceMin        Decimal?          @db.Decimal(12, 2)
+  priceMax        Decimal?          @db.Decimal(12, 2)
+  currency        String            @default("USD")
+  priceUnit       String?
+  leadTimeDays    Int?
+  monthlyCapacity Int?
+  capacityUnit    String?
+  availability    Availability      @default(AVAILABLE)
+  status          PublicationStatus @default(DRAFT)
+  isDemo          Boolean           @default(false)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  supplier   SupplierProfile    @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  category   Category           @relation(fields: [categoryId], references: [id])
+  attributes ProductAttribute[]
+  images     ProductImage[]
+  rfqs       Rfq[]
+
+  @@unique([supplierId, slug])
+  @@index([status, categoryId])
+  @@index([supplierId])
+}
+
+/// Category-aware specifications (e.g. coffee "process", furniture "material").
+/// Allowed keys per category are defined in src/lib/catalog/attributes.ts.
+model ProductAttribute {
+  id        String  @id @default(cuid())
+  productId String
+  key       String
+  value     String
+  unit      String?
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, key])
+}
+
+model ProductImage {
+  id        String @id @default(cuid())
+  productId String
+  fileId    String @unique
+  sortOrder Int    @default(0)
+
+  product Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  file    StoredFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+// ───────────────────────────── Files & evidence ─────────────────────────────
+
+/// Small files are stored in Postgres so the app needs only one credential
+/// (DATABASE_URL). Access is always checked in /api/files/[id].
+model StoredFile {
+  id          String      @id @default(cuid())
+  ownerUserId String
+  purpose     FilePurpose
+  filename    String
+  mimeType    String
+  size        Int
+  data        Bytes
+  createdAt   DateTime    @default(now())
+
+  owner        User              @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  productImage ProductImage?
+  supplierLogo SupplierProfile?  @relation("SupplierLogo")
+  document     SupplierDocument?
+}
+
+model SupplierDocument {
+  id                 String             @id @default(cuid())
+  supplierId         String
+  fileId             String             @unique
+  name               String
+  type               DocumentType
+  /// Optional link to a declared certification key (e.g. "halal"), so a
+  /// declared claim can be shown next to the evidence that backs it.
+  certification      String?
+  issuer             String?
+  documentNumber     String?
+  issueDate          DateTime?
+  expiryDate         DateTime?
+  reviewStatus       ReviewStatus       @default(UPLOADED)
+  /// Who/what checked the document. Required for REVIEWED and VERIFIED.
+  verificationSource String?
+  reviewedAt         DateTime?
+  visibility         DocumentVisibility @default(BUYERS)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  supplier SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  file     StoredFile      @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId])
+}
+
+// ───────────────────────────── Sourcing workflow ─────────────────────────────
+
+model Rfq {
+  id                     String        @id @default(cuid())
+  buyerId                String
+  categoryId             String
+  productId              String?
+  title                  String
+  productName            String
+  specifications         String
+  quantity               Int
+  unit                   String
+  destinationCountry     String
+  deliveryDate           DateTime?
+  packaging              String?
+  requiredCertifications String[]
+  notes                  String?
+  status                 RfqStatus     @default(DRAFT)
+  visibility             RfqVisibility @default(CATEGORY)
+  origin                 RfqOrigin     @default(MANUAL)
+  submittedAt            DateTime?
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+
+  buyer         BuyerProfile   @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  category      Category       @relation(fields: [categoryId], references: [id])
+  product       Product?       @relation(fields: [productId], references: [id], onDelete: SetNull)
+  invites       RfqInvite[]
+  quotations    Quotation[]
+  conversations Conversation[]
+
+  @@index([buyerId, status])
+}
+
+/// Access rule: a supplier can see an RFQ only if an invite row exists.
+model RfqInvite {
+  id          String       @id @default(cuid())
+  rfqId       String
+  supplierId  String
+  status      InviteStatus @default(PENDING)
+  respondedAt DateTime?
+  createdAt   DateTime     @default(now())
+
+  rfq      Rfq             @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  supplier SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@unique([rfqId, supplierId])
+  @@index([supplierId, status])
+}
+
+model Quotation {
+  id                String          @id @default(cuid())
+  rfqId             String
+  supplierId        String
+  unitPrice         Decimal         @db.Decimal(12, 2)
+  currency          String
+  moq               Int?
+  availableQuantity Int?
+  leadTimeDays      Int
+  paymentTerms      String
+  incoterms         String?
+  validUntil        DateTime
+  notes             String?
+  status            QuotationStatus @default(SUBMITTED)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  rfq      Rfq             @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  supplier SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@unique([rfqId, supplierId])
+}
+
+model SavedSupplier {
+  id         String   @id @default(cuid())
+  buyerId    String
+  supplierId String
+  createdAt  DateTime @default(now())
+
+  buyer    BuyerProfile    @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  supplier SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@unique([buyerId, supplierId])
+}
+
+model Conversation {
+  id         String   @id @default(cuid())
+  buyerId    String
+  supplierId String
+  rfqId      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  buyer    BuyerProfile    @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  supplier SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  rfq      Rfq?            @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@index([buyerId])
+  @@index([supplierId])
+}
+
+model Message {
+  id             String    @id @default(cuid())
+  conversationId String
+  senderId       String
+  content        String
+  createdAt      DateTime  @default(now())
+  readAt         DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+// ───────────────────────────── AI audit trail ─────────────────────────────
+
+/// Every Sourcing Agent run is recorded: what the buyer typed, what the model
+/// proposed, what the buyer changed, and whether it ran on a real model.
+model AgentRun {
+  id            String   @id @default(cuid())
+  buyerId       String
+  input         String
+  provider      String // "anthropic" | "offline"
+  proposal      Json
+  approvedRfqId String?
+  createdAt     DateTime @default(now())
+
+  buyer BuyerProfile @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+
+  @@index([buyerId])
+}

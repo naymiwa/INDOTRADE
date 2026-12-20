@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/*
+ * INDOTRADE design tokens.
+ * Brand: Sage #ABC270 · Warm Yellow #FEC868 · Soft Orange #FDA769 · Deep Brown #473C33
+ * Neutrals dominate; brand colours are reserved for identity, actions and state.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand */
+  --color-sage-50: #f5f8ec;
+  --color-sage-100: #e9f0d6;
+  --color-sage-200: #d6e3b4;
+  --color-sage-300: #c2d692;
+  --color-sage-400: #abc270; /* primary brand */
+  --color-sage-600: #7d9147;
+  --color-sage-700: #5f6f36; /* text on light sage, AA */
+  --color-sage-800: #46522a;
+
+  --color-sun-100: #fff3d9;
+  --color-sun-300: #fedb9a;
+  --color-sun-400: #fec868; /* CTA */
+  --color-sun-500: #f5b443;
+
+  --color-clay-100: #ffeadb;
+  --color-clay-300: #fdc39a;
+  --color-clay-400: #fda769; /* secondary accent */
+  --color-clay-700: #a4561d;
+
+  --color-bark-50: #f6f3f0;
+  --color-bark-100: #ebe5df;
+  --color-bark-700: #5a4d42;
+  --color-bark-800: #473c33; /* deep brown, main text */
+  --color-bark-900: #362d26;
+
+  /* Neutral system */
+  --color-canvas: #faf9f4;
+  --color-surface: #ffffff;
+  --color-surface-2: #f3f1e9;
+  --color-line: #e8e5dc;
+  --color-line-strong: #d6d1c4;
+  --color-ink: #473c33;
+  --color-muted: #6f6b61; /* darkened from #827E73 for 4.5:1 on canvas */
+  --color-subtle: #827e73;
+
+  /* Semantic */
+  --color-success: #4a7343; /* AA-safe shade of #5E8C55 */
+  --color-success-soft: #e8f1e5;
+  --color-warning: #8a6015; /* AA-safe shade of #D69B3C */
+  --color-warning-soft: #fbf0dc;
+  --color-error: #a5463a; /* AA-safe shade of #C65F50 */
+  --color-error-soft: #f8e6e2;
+  --color-info: #44607d;
+  --color-info-soft: #e7eef5;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 18px;
+
+  --shadow-card: 0 1px 2px rgb(71 60 51 / 0.04), 0 1px 3px rgb(71 60 51 / 0.06);
+  --shadow-pop: 0 8px 24px rgb(71 60 51 / 0.12), 0 2px 6px rgb(71 60 51 / 0.06);
+
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-pop-in: pop-in 180ms ease-out;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(4px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background: var(--color-sun-300);
+    color: var(--color-bark-900);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-bark-800);
+    outline-offset: 2px;
+  }
+  h1, h2, h3, h4 {
+    letter-spacing: -0.015em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
