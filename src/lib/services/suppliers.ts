@@ -326,3 +326,13 @@ export async function getProvinceCounts() {
   });
   return rows.map((r) => ({ province: r.province, count: r._count._all }));
 }
+
+/** The buyer's shortlist, newest first. Only suppliers that are still published. */
+export async function getSavedSuppliers(buyerId: string) {
+  const rows = await db.savedSupplier.findMany({
+    where: { buyerId, supplier: { status: "PUBLISHED" } },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true, supplier: { select: cardSelect } },
+  });
+  return rows.map((r) => ({ savedAt: r.createdAt, card: toCard(r.supplier) }));
+}

@@ -249,7 +249,7 @@ export default async function SupplierPage({ params }: Props) {
                         </Link>
                       </Button>
                       <Button asChild variant="dark" className="w-full">
-                        <Link href={`/buyer/messages?supplier=${profile.slug}`}>
+                        <Link href={`/buyer/messages/new?supplier=${profile.slug}`}>
                           <MessageSquare aria-hidden /> {t("sendInquiry")}
                         </Link>
                       </Button>
