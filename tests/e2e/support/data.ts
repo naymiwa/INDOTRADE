@@ -17,7 +17,27 @@ export function futureDate(daysFromNow = 60): string {
   return date.toISOString().slice(0, 10);
 }
 
-export function buyerRegistration(overrides: Partial<Record<string, string>> = {}) {
+export type BuyerRegistrationData = {
+  role: "BUYER";
+  fullName: string;
+  companyName: string;
+  email: string;
+  password: string;
+  country: string;
+  businessType: string;
+};
+
+export type SupplierRegistrationData = {
+  role: "SUPPLIER";
+  fullName: string;
+  companyName: string;
+  email: string;
+  password: string;
+  province: string;
+  businessType: string;
+};
+
+export function buyerRegistration(overrides: Partial<BuyerRegistrationData> = {}): BuyerRegistrationData {
   const suffix = uniqueSuffix("buyer");
   return {
     role: "BUYER",
@@ -31,7 +51,9 @@ export function buyerRegistration(overrides: Partial<Record<string, string>> = {
   };
 }
 
-export function supplierRegistration(overrides: Partial<Record<string, string>> = {}) {
+export function supplierRegistration(
+  overrides: Partial<SupplierRegistrationData> = {},
+): SupplierRegistrationData {
   const suffix = uniqueSuffix("supplier");
   return {
     role: "SUPPLIER",

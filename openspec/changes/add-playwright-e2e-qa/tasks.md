@@ -9,9 +9,9 @@
 
 ## 2. Authentication, registration, and role authorization
 
-- [ ] 2.1 Add `tests/e2e/auth.spec.ts` covering demo buyer/supplier login, invalid credentials error, unauthenticated protected-route redirect with return path, and sign-out; verify `pnpm exec playwright test tests/e2e/auth.spec.ts` passes.
-- [ ] 2.2 Add `tests/e2e/register.spec.ts` covering valid buyer registration, valid supplier registration, and invalid/duplicate registration validation with unique emails; verify the spec passes and newly registered accounts reach the correct dashboard.
-- [ ] 2.3 Add `tests/e2e/authorization.spec.ts` covering buyer blocked from supplier routes and supplier blocked from buyer routes with redirects and no leaked cross-role data; verify the spec passes.
+- [x] 2.1 Add `tests/e2e/auth.spec.ts` covering demo buyer/supplier login, invalid credentials error, unauthenticated protected-route redirect with return path, and sign-out; verify `pnpm exec playwright test tests/e2e/auth.spec.ts` passes.
+- [x] 2.2 Add `tests/e2e/register.spec.ts` covering valid buyer registration, valid supplier registration, and invalid/duplicate registration validation with unique emails; verify the spec passes and newly registered accounts reach the correct dashboard.
+- [x] 2.3 Add `tests/e2e/authorization.spec.ts` covering buyer blocked from supplier routes and supplier blocked from buyer routes with redirects and no leaked cross-role data; verify the spec passes.
 
 ## 3. Public discovery and internationalization
 

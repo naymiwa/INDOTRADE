@@ -33,7 +33,7 @@ See `proposal.md` for motivation. Current constraints discovered from the reposi
 
 2. **App server on a dedicated E2E port with Playwright `webServer`.**
    - Start Next dev server on `127.0.0.1:3100` (overridable via `E2E_PORT`) so it does not clash with the developer's `pnpm dev` on 3000.
-   - `reuseExistingServer: !process.env.CI`, startup timeout ~120s to absorb first compilation; baseURL `http://127.0.0.1:3100`.
+   - `reuseExistingServer: false` (always start a fresh server) with startup timeout ~120s to absorb first compilation; baseURL `http://127.0.0.1:3100`.
    - Pass test-only env to the server: `DATABASE_URL` = test DB URL, `ANTHROPIC_API_KEY=""`, `NEXT_PUBLIC_APP_URL` = baseURL.
    - Alternative: `next build && next start` is more production-accurate but much slower for this small competition project; dev server is acceptable for this E2E layer.
 

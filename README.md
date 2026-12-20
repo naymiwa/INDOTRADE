@@ -46,5 +46,6 @@ pnpm test:e2e:ui                       # prepare DB + open Playwright UI mode
 Optional environment overrides (see `.env.example`):
 - `E2E_DATABASE_URL`: dedicated test database URL; its database name **must end with `_test`** (the prepare script refuses any other database).
 - `E2E_PORT`: test server port (default `3100`).
+- `E2E_SLOW_MO`: per-action browser delay in milliseconds (default `150`; set `0` for full speed).
 
 Failure artifacts are written to `test-results/` (traces, screenshots, video) and the HTML report to `playwright-report/` (`pnpm exec playwright show-report` to open it). The suite runs with an empty `ANTHROPIC_API_KEY`, so the AI Sourcing Agent is always tested in offline mode.
