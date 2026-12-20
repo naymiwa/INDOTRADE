@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const { locale } = await params;
   const t = await getTranslations({ locale: locale as "en", namespace: "Meta" });
   return {
-    title: { default: t("title"), template: "%s · INDOTRADE" },
+    title: { default: t("title"), template: "%s · NusaSource" },
     description: t("description"),
     metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   };

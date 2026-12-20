@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/[locale]/l
       <div className="mt-8">
         <LoginForm
           next={typeof next === "string" ? next : undefined}
-          demo={{ buyer: "buyer@demo.indotrade.test", supplier: "supplier@demo.indotrade.test", password: "Demo2026!" }}
+          demo={{ buyer: "buyer@demo.nusasource.test", supplier: "supplier@demo.nusasource.test", password: "Demo2026!" }}
         />
       </div>
       <p className="mt-8 text-sm text-muted">

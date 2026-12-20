@@ -1,10 +1,10 @@
 {
   "Meta": {
-    "title": "INDOTRADE — Sourcing dari Indonesia dengan yakin",
+    "title": "NusaSource — Sourcing dari Indonesia dengan yakin",
     "description": "Temukan supplier Indonesia, bandingkan informasi sourcing, dan kirim RFQ melalui satu platform sourcing B2B."
   },
   "Common": {
-    "appName": "INDOTRADE",
+    "appName": "NusaSource",
     "tagline": "Temukan Indonesia. Sourcing dengan Yakin.",
     "demo": "Demo",
     "demoProfile": "Profil demo — bisnis fiktif untuk demonstrasi",
@@ -73,14 +73,14 @@
   },
   "Footer": {
     "about": "Tentang",
-    "aboutText": "INDOTRADE membantu buyer internasional menemukan, menilai, dan menghubungi supplier dari seluruh Indonesia.",
+    "aboutText": "NusaSource membantu buyer internasional menemukan, menilai, dan menghubungi supplier dari seluruh Indonesia.",
     "platform": "Platform",
     "company": "Perusahaan",
     "contact": "Kontak",
     "privacy": "Kebijakan Privasi",
     "terms": "Ketentuan Layanan",
-    "rights": "© {year} INDOTRADE. Dibuat untuk PADECO 2026.",
-    "trustNote": "INDOTRADE tidak menerbitkan sertifikasi supplier. Status review menunjukkan apa yang sudah dicek platform; tetap lakukan due diligence Anda sendiri."
+    "rights": "© {year} NusaSource. Dibuat untuk PADECO 2026.",
+    "trustNote": "NusaSource tidak menerbitkan sertifikasi supplier. Status review menunjukkan apa yang sudah dicek platform; tetap lakukan due diligence Anda sendiri."
   },
   "Errors": {
     "notFoundTitle": "Halaman tidak ditemukan",
@@ -108,7 +108,7 @@
     "categoriesTitle": "Jelajahi produk per kategori",
     "categoriesText": "Dari kepulauan rempah hingga bengkel furnitur — lihat apa yang ditawarkan supplier Indonesia.",
     "categoryCount": "{count, plural, =0 {Belum ada produk} other {# produk}}",
-    "howTitle": "Cara kerja INDOTRADE",
+    "howTitle": "Cara kerja NusaSource",
     "howText": "Alur sourcing yang dibangun di atas informasi yang jelas, bukan klaim pemasaran.",
     "step1Title": "Temukan",
     "step1Text": "Cari berdasarkan produk, wilayah, MOQ, atau kapasitas — atau jelaskan kebutuhan Anda dengan bahasa sehari-hari.",
@@ -119,7 +119,7 @@
     "featuredTitle": "Supplier pilihan",
     "featuredText": "Profil dari berbagai wilayah dan industri.",
     "featuredEmpty": "Belum ada profil supplier yang dipublikasikan.",
-    "whyTitle": "Mengapa sourcing lewat INDOTRADE",
+    "whyTitle": "Mengapa sourcing lewat NusaSource",
     "why1Title": "Supplier dari seluruh nusantara",
     "why1Text": "Temukan produsen di luar Jawa — dari Sumatra dan Kalimantan hingga Bali dan Sulawesi.",
     "why2Title": "Data sourcing yang bisa dibandingkan",
@@ -270,9 +270,9 @@
     "declared": "Dinyatakan supplier",
     "declaredHelp": "Dinyatakan oleh supplier. Belum ada dokumen pendukung.",
     "uploaded": "Dokumen diunggah",
-    "uploadedHelp": "Supplier mengunggah dokumen. INDOTRADE belum mereviewnya.",
+    "uploadedHelp": "Supplier mengunggah dokumen. NusaSource belum mereviewnya.",
     "reviewed": "Dokumen direview",
-    "reviewedHelp": "INDOTRADE mengecek dokumen lengkap dan terbaca. Ini bukan sertifikasi.",
+    "reviewedHelp": "NusaSource mengecek dokumen lengkap dan terbaca. Ini bukan sertifikasi.",
     "verified": "Terverifikasi independen",
     "verifiedHelp": "Dikonfirmasi ke penerbit dokumen. Sumbernya ditampilkan bersama dokumen.",
     "missing": "Informasi belum ada",
@@ -410,8 +410,8 @@
     "expired": "Kedaluwarsa"
   },
   "Pages": {
-    "aboutTitle": "Tentang INDOTRADE",
-    "aboutBody": "INDOTRADE adalah platform sourcing B2B yang membantu buyer internasional menemukan, menilai, dan menghubungi supplier di seluruh Indonesia. Platform ini dibuat untuk lomba vibe coding PADECO 2026 (Tema 01: Produktivitas & Bisnis Sosial). Profil supplier bertanda “Demo” bersifat fiktif dan hanya untuk demonstrasi.",
+    "aboutTitle": "Tentang NusaSource",
+    "aboutBody": "NusaSource adalah platform sourcing B2B yang membantu buyer internasional menemukan, menilai, dan menghubungi supplier di seluruh Indonesia. Platform ini dibuat untuk lomba vibe coding PADECO 2026 (Tema 01: Produktivitas & Bisnis Sosial). Profil supplier bertanda “Demo” bersifat fiktif dan hanya untuk demonstrasi.",
     "aboutPrinciples": "Prinsip kami",
     "principle1": "Kepercayaan sebelum sensasi — klaim dan bukti selalu ditampilkan terpisah.",
     "principle2": "Mengutamakan buyer — jalur terpendek dari kebutuhan sourcing ke supplier yang tepat.",
@@ -421,7 +421,7 @@
     "privacyTitle": "Kebijakan Privasi",
     "privacyBody": "Kami hanya menyimpan yang dibutuhkan platform: email akun, kata sandi yang di-hash, profil Anda, serta RFQ, penawaran, dan pesan yang Anda buat. Kata sandi tidak pernah disimpan dalam bentuk teks biasa. Dokumen supplier yang ditandai privat tidak pernah ditampilkan ke pengguna lain. Kami tidak menjual data. Saat AI Sourcing Agent digunakan, teks yang Anda ketik dikirim ke penyedia AI untuk membuat usulan; teks itu tidak dipakai untuk mengambil keputusan tanpa Anda.",
     "termsTitle": "Ketentuan Layanan",
-    "termsBody": "INDOTRADE menghubungkan buyer dan supplier tetapi bukan pihak dalam transaksi apa pun. Harga indikatif dan saran AI bukan penawaran yang mengikat. Label review menjelaskan apa yang sudah dicek platform dan bukan sertifikasi. Pengguna bertanggung jawab atas keakuratan informasi yang dipublikasikan dan atas due diligence masing-masing.",
+    "termsBody": "NusaSource menghubungkan buyer dan supplier tetapi bukan pihak dalam transaksi apa pun. Harga indikatif dan saran AI bukan penawaran yang mengikat. Label review menjelaskan apa yang sudah dicek platform dan bukan sertifikasi. Pengguna bertanggung jawab atas keakuratan informasi yang dipublikasikan dan atas due diligence masing-masing.",
     "prototypeNote": "Catatan prototipe: teks ini adalah ringkasan singkat untuk versi lomba, bukan nasihat hukum."
   },
   "Validation": {
@@ -459,7 +459,7 @@
     "quoteLocked": "Penawaran ini sudah diputuskan buyer dan tidak bisa diubah lagi."
   },
   "Auth": {
-    "loginTitle": "Masuk ke INDOTRADE",
+    "loginTitle": "Masuk ke NusaSource",
     "loginText": "Selamat datang kembali. Lanjutkan sourcing dari tempat terakhir Anda.",
     "email": "Email kerja",
     "password": "Kata sandi",
@@ -468,7 +468,7 @@
     "hidePassword": "Sembunyikan kata sandi",
     "signIn": "Masuk",
     "forgot": "Lupa kata sandi?",
-    "noAccount": "Baru di INDOTRADE?",
+    "noAccount": "Baru di NusaSource?",
     "createAccount": "Buat akun",
     "invalidCredentials": "Email atau kata sandi salah.",
     "demoTitle": "Coba demo",
@@ -478,7 +478,7 @@
     "useAccount": "Pakai akun ini",
     "registerTitle": "Buat akun Anda",
     "registerText": "Hanya butuh semenit. Detail bisnis bisa dilengkapi nanti.",
-    "roleQuestion": "Bagaimana Anda akan menggunakan INDOTRADE?",
+    "roleQuestion": "Bagaimana Anda akan menggunakan NusaSource?",
     "roleBuyer": "Saya buyer",
     "roleBuyerText": "Saya ingin mencari dan membeli dari supplier Indonesia.",
     "roleSupplier": "Saya supplier Indonesia",
@@ -725,7 +725,7 @@
     "ladderTitle": "Cara buyer membaca buktimu",
     "who_declared": "Kamu: centang di profil",
     "who_uploaded": "Kamu: unggah dokumen di sini",
-    "who_reviewed": "Review INDOTRADE · segera hadir",
+    "who_reviewed": "Review NusaSource · segera hadir",
     "who_verified": "Cek ke penerbit · segera hadir",
     "unbackedTitle": "Klaim tanpa dokumen",
     "unbackedText": "Kamu mencantumkan ini di profil. Unggah dokumen dan tautkan ke klaimnya.",
@@ -753,7 +753,7 @@
     "number": "Nomor dokumen",
     "issueDate": "Tanggal terbit",
     "expiryDate": "Tanggal kedaluwarsa",
-    "uploadNote": "Dokumen baru diberi label “Dokumen diunggah”. INDOTRADE belum memverifikasinya, dan buyer melihat hal itu dengan jelas.",
+    "uploadNote": "Dokumen baru diberi label “Dokumen diunggah”. NusaSource belum memverifikasinya, dan buyer melihat hal itu dengan jelas.",
     "upload": "Unggah dokumen",
     "uploadTitle": "Unggah dokumen",
     "uploadText": "Izin usaha, registrasi, sertifikat, atau hasil uji.",
@@ -840,7 +840,7 @@
     "closedToast": "RFQ ditutup",
     "accept": "Terima",
     "acceptTitle": "Terima penawaran dari {supplier}?",
-    "acceptText": "RFQ akan selesai: penawaran lain yang masih terbuka ditolak dan supplier ini diberi tahu bahwa ia terpilih. Kontrak dan pembayaran dilakukan di luar INDOTRADE.",
+    "acceptText": "RFQ akan selesai: penawaran lain yang masih terbuka ditolak dan supplier ini diberi tahu bahwa ia terpilih. Kontrak dan pembayaran dilakukan di luar NusaSource.",
     "acceptedToast": "Penawaran dari {supplier} diterima",
     "shortlist": "Shortlist",
     "shortlistName": "Shortlist {supplier}",
