@@ -2,10 +2,10 @@
 
 ## 1. Playwright and isolated test database foundation
 
-- [ ] 1.1 Add `scripts/prepare-e2e-db.ts` plus `test:e2e:prepare` script and `E2E_DATABASE_URL` documentation in `.env.example`; verify the script creates/migrates/seeds `nsusource_test`, refuses a non-`_test` database URL with a clear error, and leaves the dev database unchanged.
-- [ ] 1.2 Add `playwright.config.ts` with desktop/mobile Chromium projects, dedicated port 3100 web server passing the test `DATABASE_URL` and empty `ANTHROPIC_API_KEY`, traces/screenshots/video on failure, and HTML report; verify `pnpm exec playwright test --list` loads the config and discovers specs once added.
-- [ ] 1.3 Add shared E2E helpers/fixtures (base URLs, unique test data builders, role login helper/storage-state setup) under `tests/e2e/support/`; verify the helper opens both buyer and supplier dashboards with seeded demo accounts.
-- [ ] 1.4 Add a public smoke spec (`tests/e2e/smoke.spec.ts`) and update `README.md`/`package.json` with browser install and all E2E commands (`test:e2e`, `test:e2e:prepare`, `test:e2e:headed`, `test:e2e:ui`); verify the documented smoke command passes against the prepared test database.
+- [x] 1.1 Add `scripts/prepare-e2e-db.ts` plus `test:e2e:prepare` script and `E2E_DATABASE_URL` documentation in `.env.example`; verify the script creates/migrates/seeds `nsusource_test`, refuses a non-`_test` database URL with a clear error, and leaves the dev database unchanged.
+- [x] 1.2 Add `playwright.config.ts` with desktop/mobile Chromium projects, dedicated port 3100 web server passing the test `DATABASE_URL` and empty `ANTHROPIC_API_KEY`, traces/screenshots/video on failure, and HTML report; verify `pnpm exec playwright test --list` loads the config and discovers specs once added.
+- [x] 1.3 Add shared E2E helpers/fixtures (base URLs, unique test data builders, role login helper/storage-state setup) under `tests/e2e/support/`; verify the helper opens both buyer and supplier dashboards with seeded demo accounts.
+- [x] 1.4 Add a public smoke spec (`tests/e2e/smoke.spec.ts`) and update `README.md`/`package.json` with browser install and all E2E commands (`test:e2e`, `test:e2e:prepare`, `test:e2e:headed`, `test:e2e:ui`); verify the documented smoke command passes against the prepared test database.
 
 ## 2. Authentication, registration, and role authorization
 
