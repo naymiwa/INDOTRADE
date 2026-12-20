@@ -66,8 +66,11 @@ export function RfqForm({
   categories,
   countries,
   suppliers,
+  agentRunId,
 }: {
   initial: RfqFormValues;
+  /** Set when the form was opened from a Sourcing Agent proposal; saving links the RFQ to that run. */
+  agentRunId?: string;
   categories: { slug: string; name: string }[];
   countries: CountryOption[];
   suppliers: InvitableSupplier[];
@@ -112,6 +115,7 @@ export function RfqForm({
       noValidate
     >
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
+      {agentRunId && <input type="hidden" name="agentRunId" value={agentRunId} />}
       {visibility === "INVITED" && picked.map((id) => <input key={id} type="hidden" name="supplierIds" value={id} />)}
 
       <div className="min-w-0 space-y-6">
