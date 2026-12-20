@@ -11,10 +11,18 @@ export type AppNavItem = {
 
 export const BUYER_NAV: AppNavItem[] = [
   { href: "/buyer/dashboard", label: "overview", icon: "home", exact: true },
+  { href: "/buyer/rfqs", label: "rfqs", icon: "file" },
+  { href: "/buyer/messages", label: "messages", icon: "message" },
+  { href: "/buyer/saved", label: "saved", icon: "bookmark" },
   { href: "/suppliers", label: "findSuppliers", icon: "search" },
   { href: "/buyer/profile", label: "profile", icon: "user" },
 ];
 
 export const SUPPLIER_NAV: AppNavItem[] = [
   { href: "/supplier/dashboard", label: "overview", icon: "home", exact: true },
+  { href: "/supplier/rfqs", label: "incomingRfqs", icon: "inbox" },
+  { href: "/supplier/messages", label: "messages", icon: "message" },
+  { href: "/supplier/products", label: "products", icon: "package" },
+  { href: "/supplier/documents", label: "documents", icon: "folder" },
+  { href: "/supplier/profile", label: "companyProfile", icon: "building" },
 ];
