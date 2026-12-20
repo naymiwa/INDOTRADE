@@ -566,9 +566,9 @@
     "recommendedNoteNew": "Profiles from different regions to get you started.",
     "activity": "Recent activity",
     "noActivity": "Activity on your RFQs will appear here.",
-    "act_quote": "{supplier} sent a quotation for “{rfq}”",
-    "act_rfq": "You submitted “{rfq}”",
-    "act_message": "New message from {supplier}"
+    "act_quote": "Quote from {supplier} · {rfq}",
+    "act_rfq": "RFQ sent · {rfq}",
+    "act_message": "Message from {supplier}"
   },
   "SupplierDashboard": {
     "metaTitle": "Supplier dashboard",
@@ -595,9 +595,9 @@
     "manageDocuments": "Manage documents",
     "activity": "Recent activity",
     "noActivity": "RFQs and messages will appear here.",
-    "act_invite": "New RFQ: “{rfq}” from {buyer}",
-    "act_quote": "You quoted on “{rfq}”",
-    "act_message": "New message from {buyer}",
+    "act_invite": "New RFQ from {buyer} · {rfq}",
+    "act_quote": "Quote sent · {rfq}",
+    "act_message": "Message from {buyer}",
     "quantity": "{quantity} {unit} to {country}",
     "quoted": "Quoted"
   },
@@ -826,7 +826,8 @@
     "noneInFilter": "No RFQs with this status.",
     "fromAgent": "Drafted with Sourcing Agent",
     "by": "by {date}",
-    "quotesOf": "quotes · {invited} invited"
+    "quotesOf": "quotes · {invited} invited",
+    "quotesLabel": "{count, plural, one {# quotation} other {# quotations}}"
   },
   "RfqDetail": {
     "editSubmit": "Edit & send",

@@ -17,9 +17,6 @@ export function SupplierCard({ supplier }: { supplier: SupplierCardData }) {
   const bizType = useLabel("SupplierBusinessType");
   const locale = useLocale();
 
-  const evidenceLevel =
-    supplier.evidenceLevel === "none" ? null : supplier.evidenceLevel;
-
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-pop)]">
       <div className="flex flex-1 flex-col p-5">
@@ -111,15 +108,7 @@ export function SupplierCard({ supplier }: { supplier: SupplierCardData }) {
           </ul>
         )}
 
-        <footer className="relative mt-auto flex items-center justify-between gap-3 pt-5">
-          <span className="text-xs text-muted">
-            {evidenceLevel
-              ? t(
-                  `evidence${evidenceLevel[0].toUpperCase()}${evidenceLevel.slice(1)}` as "evidenceUploaded",
-                )
-              : t("evidenceNone")}{" "}
-            · {t("products", { count: supplier.productCount })}
-          </span>
+        <footer className="relative mt-auto flex items-center justify-end gap-3 pt-5">
           <span className="inline-flex items-center gap-1 text-sm font-semibold text-ink">
             {tc("viewProfile")}{" "}
             <ArrowRight

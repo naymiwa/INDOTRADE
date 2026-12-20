@@ -566,9 +566,9 @@
     "recommendedNoteNew": "Profil dari berbagai wilayah untuk memulai.",
     "activity": "Aktivitas terbaru",
     "noActivity": "Aktivitas pada RFQ Anda akan tampil di sini.",
-    "act_quote": "{supplier} mengirim penawaran untuk “{rfq}”",
-    "act_rfq": "Anda mengirim “{rfq}”",
-    "act_message": "Pesan baru dari {supplier}"
+    "act_quote": "Penawaran dari {supplier} · {rfq}",
+    "act_rfq": "RFQ dikirim · {rfq}",
+    "act_message": "Pesan dari {supplier}"
   },
   "SupplierDashboard": {
     "metaTitle": "Dasbor supplier",
@@ -595,9 +595,9 @@
     "manageDocuments": "Kelola dokumen",
     "activity": "Aktivitas terbaru",
     "noActivity": "RFQ dan pesan akan tampil di sini.",
-    "act_invite": "RFQ baru: “{rfq}” dari {buyer}",
-    "act_quote": "Anda mengirim penawaran untuk “{rfq}”",
-    "act_message": "Pesan baru dari {buyer}",
+    "act_invite": "RFQ baru dari {buyer} · {rfq}",
+    "act_quote": "Penawaran dikirim · {rfq}",
+    "act_message": "Pesan dari {buyer}",
     "quantity": "{quantity} {unit} ke {country}",
     "quoted": "Sudah ditawar"
   },
@@ -826,7 +826,8 @@
     "noneInFilter": "Tidak ada RFQ dengan status ini.",
     "fromAgent": "Disusun dengan Sourcing Agent",
     "by": "s.d. {date}",
-    "quotesOf": "penawaran · {invited} diundang"
+    "quotesOf": "penawaran · {invited} diundang",
+    "quotesLabel": "{count} penawaran"
   },
   "RfqDetail": {
     "editSubmit": "Edit & kirim",
