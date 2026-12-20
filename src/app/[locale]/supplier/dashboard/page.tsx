@@ -163,7 +163,7 @@ export default async function SupplierDashboardPage() {
               {data.products.map((p) => (
                 <li key={p.id}>
                   <Link href={`/supplier/products/${p.id}/edit`} className="group block overflow-hidden rounded-xl border border-line">
-                    <ProductVisual imageId={p.images[0]?.fileId ?? null} categorySlug={p.category.slug} alt={p.name} noImageLabel={ts("noImage")} />
+                    <ProductVisual imageId={p.images[0]?.fileId ?? null} categorySlug={p.category.slug} alt={p.name} noImageLabel={ts("noImage")} photoNote={p.isDemo ? ts("stockPhoto") : undefined} />
                     <div className="p-3">
                       <p className="truncate text-sm font-medium group-hover:underline">{p.name}</p>
                       <p className="mt-0.5 flex items-center justify-between text-xs text-muted">

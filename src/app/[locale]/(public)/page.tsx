@@ -1,16 +1,43 @@
-import { ArrowRight, Check, FileSearch, Handshake, Layers, MapPinned, MessagesSquare, Scale, Search, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, FileText, MessageSquareText, Scale, Sparkles, Store } from "lucide-react";
+import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AgentPreview } from "@/components/landing/agent-preview";
 import { ArchipelagoMap } from "@/components/landing/archipelago-map";
+import { CategoryGrid } from "@/components/landing/category-grid";
 import { HeroSearch } from "@/components/landing/hero-search";
+import { HeroVisual } from "@/components/landing/hero-visual";
+import { ProcessSteps } from "@/components/landing/process-steps";
 import { EvidenceLegend } from "@/components/suppliers/evidence-badge";
 import { SupplierCard } from "@/components/suppliers/supplier-card";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/i18n/navigation";
 import { categoryName } from "@/lib/catalog/categories";
-import { categoryVisual } from "@/lib/catalog/visuals";
+import { CTA_PHOTO } from "@/lib/catalog/photos";
 import { getCategoriesWithCounts, getFeaturedSuppliers, getPlatformStats, getProvinceCounts } from "@/lib/services/suppliers";
-import { cn } from "@/lib/utils/cn";
+import { formatNumber } from "@/lib/utils/format";
+
+function initialsOf(name: string) {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+}
+
+function SectionHeading({ eyebrow, title, id, action }: { eyebrow: string; title: string; id: string; action?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <div>
+        <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-700">{eyebrow}</p>
+        <h2 id={id} className="mt-2 text-3xl font-semibold tracking-tight md:text-[40px] md:leading-tight">
+          {title}
+        </h2>
+      </div>
+      {action}
+    </div>
+  );
+}
 
 export default async function HomePage() {
   const [t, locale, stats, categories, featured, provinces] = await Promise.all([
@@ -23,216 +50,220 @@ export default async function HomePage() {
   ]);
 
   const steps = [
-    { icon: Search, title: t("step1Title"), text: t("step1Text") },
-    { icon: Scale, title: t("step2Title"), text: t("step2Text") },
-    { icon: Handshake, title: t("step3Title"), text: t("step3Text") },
+    { icon: MessageSquareText, title: t("p1Title"), text: t("p1Text") },
+    { icon: Sparkles, title: t("p2Title"), text: t("p2Text") },
+    { icon: Scale, title: t("p3Title"), text: t("p3Text") },
+    { icon: FileText, title: t("p4Title"), text: t("p4Text") },
   ];
-  const reasons = [
-    { icon: MapPinned, title: t("why1Title"), text: t("why1Text") },
-    { icon: Layers, title: t("why2Title"), text: t("why2Text") },
-    { icon: FileSearch, title: t("why3Title"), text: t("why3Text") },
-    { icon: ShieldCheck, title: t("why4Title"), text: t("why4Text") },
-    { icon: MessagesSquare, title: t("why5Title"), text: t("why5Text") },
-  ];
+
+  const bigStats = [
+    { value: stats.suppliers, label: t("statSuppliers", { count: stats.suppliers }) },
+    { value: stats.products, label: t("statProducts", { count: stats.products }) },
+    { value: stats.provinces, label: t("statProvinces", { count: stats.provinces }) },
+    { value: categories.length, label: t("statCategories", { count: categories.length }) },
+  ].map((s) => ({ ...s, label: s.label.replace(/^\S+\s/, "") }));
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-line bg-[linear-gradient(180deg,#F5F8EC_0%,#FAF9F4_70%)]">
-        <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 size-[520px] rounded-full bg-sun-300/25 blur-3xl" />
-        <Container className="relative grid gap-12 py-16 md:py-20 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:py-24">
+      {/* ── Hero ─────────────────────────────────────────────── */}
+      <section className="relative overflow-hidden">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(#473C3314_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(180deg,black_40%,transparent)]" />
+        <Container className="relative grid items-center gap-12 pb-16 pt-10 md:pb-24 md:pt-14 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-lg border border-sage-200 bg-surface/70 px-3 py-1 text-[13px] font-medium text-sage-800">
-              <span className="size-1.5 rounded-full bg-sage-600" aria-hidden />
+            <p className="inline-flex items-center gap-2 rounded-full border border-sage-200 bg-surface px-3 py-1 text-[13px] font-medium text-sage-800">
+              <Sparkles className="size-3.5" aria-hidden />
               {t("heroEyebrow")}
             </p>
-            <h1 className="mt-5 max-w-xl text-[40px] font-semibold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-[60px]">
-              {t("heroTitle")}
+            <h1 className="mt-6 text-[44px] font-bold leading-[1.02] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[72px]">
+              {t("heroTitleA")}
+              <span className="mt-1 block font-serif text-[1.08em] font-normal italic tracking-[-0.01em] text-sage-600">{t("heroTitleB")}</span>
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-bark-700">{t("heroText")}</p>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-bark-700">{t("heroText")}</p>
             <div className="mt-8 max-w-xl">
               <HeroSearch action={`/${locale}/suppliers`} />
-              <p className="mt-2 text-xs text-muted">{t("searchHint")}</p>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link href="/suppliers">
-                  {t("exploreSuppliers")} <ArrowRight aria-hidden />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/register?role=supplier">{t("joinAsSupplier")}</Link>
-              </Button>
             </div>
           </div>
+          <HeroVisual
+            suppliersLabel={t("statSuppliers", { count: stats.suppliers })}
+            provincesLabel={t("statProvinces", { count: stats.provinces })}
+            initials={featured.slice(0, 4).map((s) => initialsOf(s.companyName))}
+            agentTitle={t("heroAgentTitle")}
+            agentText={t("heroAgentText")}
+            photoAlt={t("heroPhotoAlt")}
+            portAlt={t("heroPortAlt")}
+          />
+        </Container>
+      </section>
 
-          <div className="rounded-[18px] border border-line bg-surface p-5 shadow-[var(--shadow-card)] md:p-6">
-            <h2 className="text-sm font-semibold text-ink">{t("mapTitle")}</h2>
-            <div className="mt-3">
-              <ArchipelagoMap counts={provinces} label={t("mapLabel")} />
-            </div>
-            <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4">
-              {[
-                t("statSuppliers", { count: stats.suppliers }),
-                t("statProducts", { count: stats.products }),
-                t("statProvinces", { count: stats.provinces }),
-              ].map((label) => {
-                const [num, ...rest] = label.split(" ");
-                return (
-                  <div key={label}>
-                    <dt className="sr-only">{label}</dt>
-                    <dd>
-                      <span className="block text-2xl font-semibold text-ink">{num}</span>
-                      <span className="text-xs text-muted">{rest.join(" ")}</span>
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-            <p className="mt-3 text-[11px] text-muted">{t("mapNote")}</p>
+      {/* ── Categories ───────────────────────────────────────── */}
+      <section className="py-16 md:py-24" aria-labelledby="categories-title">
+        <Container>
+          <SectionHeading
+            id="categories-title"
+            eyebrow={t("categoriesEyebrow")}
+            title={t("categoriesTitle")}
+            action={
+              <Link href="/products" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
+                {t("browseAll")} <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            }
+          />
+          <div className="mt-10">
+            <CategoryGrid
+              items={categories.map((c) => ({ slug: c.slug, name: categoryName(c, locale), countLabel: t("categoryCount", { count: c.productCount }) }))}
+            />
           </div>
         </Container>
       </section>
 
-      {/* Categories */}
-      <section className="py-16 md:py-20" aria-labelledby="categories-title">
+      {/* ── How it works ─────────────────────────────────────── */}
+      <section id="how-it-works" className="scroll-mt-20 bg-surface py-16 md:py-24" aria-labelledby="how-title">
         <Container>
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <h2 id="categories-title" className="text-3xl font-semibold tracking-tight md:text-4xl">
-                {t("categoriesTitle")}
-              </h2>
-              <p className="mt-2 max-w-2xl text-muted">{t("categoriesText")}</p>
-            </div>
-            <Link href="/products" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
-              {t("browseAll")} <ArrowRight className="size-4" aria-hidden />
-            </Link>
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-700">{t("processEyebrow")}</p>
+            <h2 id="how-title" className="mt-2 text-3xl font-semibold tracking-tight md:text-[40px] md:leading-tight">
+              {t("processTitle")}
+            </h2>
           </div>
-          <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {categories.map((c) => {
-              const { icon: Icon, tint, ink } = categoryVisual(c.slug);
-              return (
-                <li key={c.id}>
-                  <Link
-                    href={`/products?category=${c.slug}`}
-                    className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-line-strong hover:bg-surface-2/50 md:p-5"
-                  >
-                    <span className={cn("grid size-11 place-items-center rounded-xl", tint)}>
-                      <Icon className={cn("size-5", ink)} aria-hidden />
-                    </span>
-                    <span className="mt-4 text-[15px] font-semibold leading-snug text-ink">{categoryName(c, locale)}</span>
-                    <span className="mt-1 text-[13px] text-muted">{t("categoryCount", { count: c.productCount })}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="mt-14">
+            <ProcessSteps steps={steps} />
+          </div>
         </Container>
       </section>
 
-      {/* How it works */}
-      <section id="how-it-works" className="scroll-mt-20 border-y border-line bg-surface py-16 md:py-20" aria-labelledby="how-title">
-        <Container>
-          <h2 id="how-title" className="text-3xl font-semibold tracking-tight md:text-4xl">
-            {t("howTitle")}
-          </h2>
-          <p className="mt-2 max-w-2xl text-muted">{t("howText")}</p>
-          <ol className="mt-10 grid gap-6 md:grid-cols-3">
-            {steps.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="relative rounded-2xl border border-line bg-canvas p-6">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-xl bg-sun-400 text-bark-900">
-                    <Icon className="size-5" aria-hidden />
+      {/* ── AI agent ─────────────────────────────────────────── */}
+      <section className="overflow-hidden py-16 md:py-24" aria-labelledby="agent-title">
+        <Container className="grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-700">{t("agentEyebrow")}</p>
+            <h2 id="agent-title" className="mt-2 text-3xl font-semibold tracking-tight md:text-[40px] md:leading-tight">
+              {t("agentTitle")}
+            </h2>
+            <ul className="mt-8 space-y-4">
+              {[t("agentPoint1"), t("agentPoint2"), t("agentPoint3")].map((p) => (
+                <li key={p} className="flex items-center gap-3 text-[17px] text-bark-800">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sage-100 text-sage-800">
+                    <Check className="size-4" aria-hidden />
                   </span>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted">{t("stepLabel", { n: i + 1 })}</span>
-                </div>
-                <h3 className="mt-5 text-xl font-semibold">{title}</h3>
-                <p className="mt-2 leading-relaxed text-bark-700">{text}</p>
-              </li>
-            ))}
-          </ol>
+                  {p}
+                </li>
+              ))}
+            </ul>
+            <Button asChild size="lg" className="mt-10">
+              <Link href="/register">
+                {t("agentCta")} <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+          </div>
+          <AgentPreview
+            label={t("mockLabel")}
+            prompt={t("mockPrompt")}
+            fields={[
+              { label: t("mockProduct"), value: t("mockProductValue") },
+              { label: t("mockQty"), value: t("mockQtyValue") },
+              { label: t("mockDest"), value: t("mockDestValue") },
+              { label: t("mockCert"), value: t("mockCertValue") },
+            ]}
+            matches={t("mockMatches")}
+            suppliers={featured.filter((s) => s.categories.some((c) => c.slug === "coconut-natural")).slice(0, 3).map((s) => s.companyName)}
+            approve={t("mockApprove")}
+            waiting={t("mockWaiting")}
+          />
         </Container>
       </section>
 
-      {/* Featured suppliers */}
-      <section className="py-16 md:py-20" aria-labelledby="featured-title">
+      {/* ── Live stats + map ─────────────────────────────────── */}
+      <section className="pb-16 md:pb-24" aria-labelledby="stats-title">
         <Container>
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <h2 id="featured-title" className="text-3xl font-semibold tracking-tight md:text-4xl">
-                {t("featuredTitle")}
-              </h2>
-              <p className="mt-2 text-muted">{t("featuredText")}</p>
+          <div className="overflow-hidden rounded-[32px] bg-bark-800 text-white">
+            <div className="grid gap-10 p-8 md:p-12 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+              <div>
+                <h2 id="stats-title" className="text-3xl font-semibold tracking-tight md:text-4xl">
+                  {t("statsTitle")}
+                </h2>
+                <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8">
+                  {bigStats.map((s) => (
+                    <div key={s.label} className="flex flex-col border-l-2 border-sun-400 pl-4">
+                      <dt className="text-sm text-white/70">{s.label}</dt>
+                      <dd className="order-first text-4xl font-bold tracking-tight text-sun-300 md:text-5xl">{formatNumber(s.value, locale)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-8 text-xs text-white/55">{t("statsNote")}</p>
+              </div>
+              <div className="rounded-3xl bg-[#FAF9F4] p-4 md:p-6">
+                <ArchipelagoMap counts={provinces} label={t("mapLabel")} />
+              </div>
             </div>
-            <Link href="/suppliers" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
-              {t("allSuppliers")} <ArrowRight className="size-4" aria-hidden />
-            </Link>
           </div>
+        </Container>
+      </section>
+
+      {/* ── Featured suppliers ───────────────────────────────── */}
+      <section className="bg-surface py-16 md:py-24" aria-labelledby="featured-title">
+        <Container>
+          <SectionHeading
+            id="featured-title"
+            eyebrow={t("featuredText")}
+            title={t("featuredTitle")}
+            action={
+              <Link href="/suppliers" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
+                {t("allSuppliers")} <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            }
+          />
           {featured.length === 0 ? (
             <p className="mt-8 rounded-2xl border border-dashed border-line-strong p-8 text-center text-muted">{t("featuredEmpty")}</p>
           ) : (
-            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {featured.map((s) => (
                 <SupplierCard key={s.id} supplier={s} />
               ))}
             </div>
           )}
-        </Container>
-      </section>
-
-      {/* Why + evidence */}
-      <section className="border-t border-line bg-surface py-16 md:py-20" aria-labelledby="why-title">
-        <Container>
-          <h2 id="why-title" className="text-3xl font-semibold tracking-tight md:text-4xl">
-            {t("whyTitle")}
-          </h2>
-          <ul className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {reasons.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sage-50 text-sage-700">
-                  <Icon className="size-5" aria-hidden />
-                </span>
-                <div>
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="mt-1 text-[15px] leading-relaxed text-bark-700">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-14 rounded-[18px] border border-line bg-canvas p-6 md:p-8">
-            <h3 className="text-xl font-semibold">{t("evidenceTitle")}</h3>
-            <p className="mt-2 max-w-3xl text-bark-700">{t("evidenceText")}</p>
-            <div className="mt-6">
+          <div className="mt-12 rounded-3xl border border-line bg-canvas p-6 md:p-8">
+            <h3 className="text-lg font-semibold">{t("evidenceTitle")}</h3>
+            <p className="mt-1 text-sm text-muted">{t("evidenceText")}</p>
+            <div className="mt-5">
               <EvidenceLegend />
             </div>
           </div>
         </Container>
       </section>
 
-      {/* Supplier CTA */}
-      <section id="for-suppliers" className="scroll-mt-20 bg-bark-800 py-16 text-white md:py-20" aria-labelledby="supplier-cta-title">
-        <Container className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-          <div>
-            <h2 id="supplier-cta-title" className="text-3xl font-semibold tracking-tight md:text-4xl">
-              {t("supplierCtaTitle")}
-            </h2>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/80">{t("supplierCtaText")}</p>
-            <Button asChild size="lg" className="mt-8">
-              <Link href="/register?role=supplier">
-                {t("supplierCtaButton")} <ArrowRight aria-hidden />
-              </Link>
-            </Button>
+      {/* ── Supplier CTA ─────────────────────────────────────── */}
+      <section id="for-suppliers" className="scroll-mt-20 py-16 md:py-24" aria-labelledby="supplier-cta-title">
+        <Container>
+          <div className="relative grid overflow-hidden rounded-[32px] bg-sage-700 text-white lg:grid-cols-2">
+            <div className="relative z-10 p-8 md:p-12">
+              <span className="grid size-12 place-items-center rounded-2xl bg-white/15">
+                <Store className="size-6" aria-hidden />
+              </span>
+              <h2 id="supplier-cta-title" className="mt-6 text-3xl font-semibold tracking-tight md:text-[40px] md:leading-tight">
+                {t("supplierCtaTitle")}
+              </h2>
+              <p className="mt-3 text-lg text-white/85">{t("supplierCtaText")}</p>
+              <ul className="mt-8 space-y-3">
+                {[t("supplierCtaPoint1"), t("supplierCtaPoint2"), t("supplierCtaPoint3")].map((point) => (
+                  <li key={point} className="flex items-start gap-3">
+                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-sun-400 text-bark-900">
+                      <Check className="size-3.5" aria-hidden />
+                    </span>
+                    <span className="text-white/90">{point}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button asChild size="lg" className="mt-10">
+                <Link href="/register?role=supplier">
+                  {t("supplierCtaButton")} <ArrowRight aria-hidden />
+                </Link>
+              </Button>
+            </div>
+            <div className="relative min-h-[280px]">
+              <Image src={CTA_PHOTO} alt={t("supplierCtaAlt")} fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover" />
+              <span aria-hidden className="absolute inset-0 hidden bg-[linear-gradient(90deg,#5f6f36_0%,transparent_35%)] lg:block" />
+            </div>
           </div>
-          <ul className="space-y-3">
-            {[t("supplierCtaPoint1"), t("supplierCtaPoint2"), t("supplierCtaPoint3")].map((point) => (
-              <li key={point} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
-                <span className="grid size-6 shrink-0 place-items-center rounded-md bg-sage-400 text-bark-900">
-                  <Check className="size-4" aria-hidden />
-                </span>
-                <span className="text-white/90">{point}</span>
-              </li>
-            ))}
-          </ul>
         </Container>
       </section>
     </>

@@ -31,7 +31,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-pop)]">
-      <ProductVisual imageId={product.imageId} categorySlug={product.category.slug} alt={product.name} noImageLabel={t("noImage")} />
+      <ProductVisual imageId={product.imageId} categorySlug={product.category.slug} alt={product.name} noImageLabel={t("noImage")} photoNote={product.isDemo ? t("stockPhoto") : undefined} />
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-sage-700">{categoryName(product.category, locale)}</span>

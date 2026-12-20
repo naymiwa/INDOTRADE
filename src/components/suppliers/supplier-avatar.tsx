@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils/cn";
 const palette = ["bg-sage-400", "bg-sun-400", "bg-clay-400", "bg-sage-200", "bg-sun-300", "bg-clay-300"];
 
 /** Company logo if uploaded, else initials on a deterministic brand colour. */
-export function SupplierAvatar({ name, logoFileId, size = "md" }: { name: string; logoFileId?: string | null; size?: "md" | "lg" }) {
-  const cls = size === "lg" ? "size-16 rounded-2xl text-xl" : "size-11 rounded-xl text-sm";
+export function SupplierAvatar({ name, logoFileId, size = "md", className }: { name: string; logoFileId?: string | null; size?: "md" | "lg"; className?: string }) {
+  const cls = cn(size === "lg" ? "size-16 rounded-2xl text-xl" : "size-11 rounded-xl text-sm", className);
   if (logoFileId) {
     return <img src={`/api/files/${logoFileId}`} alt="" className={cn(cls, "shrink-0 border border-line bg-surface object-contain")} />;
   }

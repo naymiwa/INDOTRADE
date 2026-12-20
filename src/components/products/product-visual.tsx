@@ -4,25 +4,29 @@ import { cn } from "@/lib/utils/cn";
 
 /**
  * Product photo when the supplier uploaded one; otherwise a neutral category
- * visual (never a stock photo pretending to be the supplier's product).
+ * visual. Demo listings may use free stock photos, always labelled via photoNote.
  */
 export function ProductVisual({
   imageId,
   categorySlug,
   alt,
   noImageLabel,
+  photoNote,
   className,
 }: {
   imageId: string | null;
   categorySlug: string;
   alt: string;
   noImageLabel: string;
+  /** Shown on demo listings, whose photos are free stock images, not the supplier's own. */
+  photoNote?: string;
   className?: string;
 }) {
   if (imageId) {
     return (
-      <div className={cn("aspect-[4/3] overflow-hidden bg-surface-2", className)}>
+      <div className={cn("relative aspect-[4/3] overflow-hidden bg-surface-2", className)}>
         <img src={`/api/files/${imageId}`} alt={alt} loading="lazy" className="size-full object-cover" />
+        {photoNote && <span className="absolute bottom-2 left-2 rounded-md bg-surface/90 px-1.5 py-0.5 text-[11px] text-muted">{photoNote}</span>}
       </div>
     );
   }

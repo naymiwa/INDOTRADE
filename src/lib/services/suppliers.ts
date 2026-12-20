@@ -89,7 +89,7 @@ const cardSelect = {
   categories: { select: { slug: true, nameEn: true, nameId: true }, orderBy: { sortOrder: "asc" } },
   products: {
     where: { status: "PUBLISHED" },
-    select: { name: true, moq: true, moqUnit: true },
+    select: { name: true, moq: true, moqUnit: true, images: { select: { fileId: true }, orderBy: { sortOrder: "asc" }, take: 1 } },
     orderBy: { moq: "asc" },
   },
   documents: {
@@ -117,6 +117,7 @@ function toCard(row: CardRow) {
     logoFileId: row.logoFileId,
     categories: row.categories,
     productCount: row.products.length,
+    coverImageId: row.products.find((p) => p.images.length)?.images[0].fileId ?? null,
     lowestMoq: lowestMoq ? { value: lowestMoq.moq, unit: lowestMoq.moqUnit } : null,
     documentTypes: [...new Set(row.documents.map((d) => d.type))],
     evidenceLevel: profileEvidenceLevel(row.documents),
@@ -288,6 +289,7 @@ export async function getSupplierProfile(slug: string, viewer: { supplierId?: st
       availability: p.availability,
       attributes: p.attributes,
       imageIds: p.images.map((i) => i.fileId),
+      isDemo: p.isDemo,
     })),
     documents: documents.map((d) => ({
       id: d.id,

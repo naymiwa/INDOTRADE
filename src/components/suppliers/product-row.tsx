@@ -22,7 +22,7 @@ export function ProductRow({ product: p }: { product: SupplierProfileView["produ
 
   return (
     <article id={`product-${p.slug}`} className="scroll-mt-24 overflow-hidden rounded-2xl border border-line bg-surface md:grid md:grid-cols-[240px_1fr]">
-      <ProductVisual imageId={p.imageIds[0] ?? null} categorySlug={p.category.slug} alt={p.name} noImageLabel={tp("noImage")} className="md:aspect-auto md:h-full" />
+      <ProductVisual imageId={p.imageIds[0] ?? null} categorySlug={p.category.slug} alt={p.name} noImageLabel={tp("noImage")} photoNote={p.isDemo ? tp("stockPhoto") : undefined} className="md:aspect-auto md:h-full" />
       <div className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>

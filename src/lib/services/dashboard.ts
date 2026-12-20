@@ -142,7 +142,7 @@ export async function getSupplierDashboard(supplierId: string) {
       where: { supplierId },
       orderBy: { updatedAt: "desc" },
       take: 4,
-      select: { id: true, name: true, status: true, moq: true, moqUnit: true, category: { select: { slug: true } }, images: { take: 1, select: { fileId: true } } },
+      select: { id: true, name: true, isDemo: true, status: true, moq: true, moqUnit: true, category: { select: { slug: true } }, images: { take: 1, select: { fileId: true } } },
     }),
     db.supplierDocument.findMany({
       where: { supplierId },

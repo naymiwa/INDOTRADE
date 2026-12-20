@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- cover photos come from our own /api/files route or /public */
 import { ExternalLink, MapPin, MessageSquare, Pencil, Send } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -7,6 +8,7 @@ import { ProductRow } from "@/components/suppliers/product-row";
 import { EvidenceBadge } from "@/components/suppliers/evidence-badge";
 import { SaveSupplierButton } from "@/components/suppliers/save-supplier-button";
 import { SupplierAvatar } from "@/components/suppliers/supplier-avatar";
+import { categoryPhoto } from "@/lib/catalog/photos";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -61,6 +63,8 @@ export default async function SupplierPage({ params }: Props) {
     { id: "documents", label: t("documents") },
   ];
 
+  const coverId = profile.products.find((p) => p.imageIds.length)?.imageIds[0] ?? null;
+
   const fact = (label: string, value: React.ReactNode) => (
     <div className="border-b border-line py-3 last:border-0 sm:grid sm:grid-cols-[180px_1fr] sm:gap-4">
       <dt className="text-[13px] text-muted">{label}</dt>
@@ -76,9 +80,18 @@ export default async function SupplierPage({ params }: Props) {
             label={tc("breadcrumb")}
             items={[{ label: tc("home"), href: "/" }, { label: tn("discoverSuppliers"), href: "/suppliers" }, { label: profile.companyName }]}
           />
-          <div className="mt-6 flex flex-col gap-5 md:flex-row md:items-start">
-            <SupplierAvatar name={profile.companyName} logoFileId={profile.logoFileId} size="lg" />
-            <div className="min-w-0 flex-1">
+          {/* Cover: the supplier's first product photo, else the category photo. */}
+          <div className="relative mt-6 h-40 overflow-hidden rounded-3xl bg-surface-2 md:h-56">
+            <img
+              src={coverId ? `/api/files/${coverId}` : categoryPhoto(profile.categories[0]?.slug ?? "other-products")}
+              alt=""
+              className="size-full object-cover"
+            />
+            <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgb(40_33_27/0.35))]" />
+          </div>
+          <div className="relative -mt-10 flex flex-col gap-5 px-2 md:flex-row md:items-start md:px-6">
+            <SupplierAvatar name={profile.companyName} logoFileId={profile.logoFileId} size="lg" className="size-20 border-4 border-surface text-2xl shadow-[var(--shadow-card)]" />
+            <div className="min-w-0 flex-1 md:pt-12">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-3xl font-semibold tracking-tight">{profile.companyName}</h1>
                 {profile.isDemo && <Badge tone="demo">{tc("demoProfile")}</Badge>}
@@ -110,7 +123,7 @@ export default async function SupplierPage({ params }: Props) {
         </Container>
       </div>
 
-      <Container className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
+      <Container className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-8">
           {profile.status !== "PUBLISHED" && <Alert tone="warning">{t("draftNote")}</Alert>}
 

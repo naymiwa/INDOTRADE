@@ -6,6 +6,8 @@
  *   pnpm db:seed
  */
 import "dotenv/config";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
@@ -109,6 +111,15 @@ async function main() {
     suppliers.set(s.key, { id: supplierId, userId: user.id });
 
     for (const p of s.products) {
+      // Optional illustrative photo: prisma/seed-images/products/<product-slug>.jpg
+      // (free-licensed stock photos, see public/images/CREDITS.md). Labelled in the UI.
+      const photoPath = path.resolve("prisma", "seed-images", "products", `${slugify(p.name)}.jpg`);
+      const photo = existsSync(photoPath) ? readFileSync(photoPath) : null;
+      const photoFile = photo
+        ? await db.storedFile.create({
+            data: { ownerUserId: user.id, purpose: "PRODUCT_IMAGE", filename: `${slugify(p.name)}.jpg`, mimeType: "image/jpeg", size: photo.length, data: photo },
+          })
+        : null;
       await db.product.create({
         data: {
           supplierId,
@@ -132,6 +143,7 @@ async function main() {
           attributes: {
             create: Object.entries(p.attributes).map(([key, value]) => ({ key, value })),
           },
+          ...(photoFile && { images: { create: { fileId: photoFile.id, sortOrder: 0 } } }),
         },
       });
     }
