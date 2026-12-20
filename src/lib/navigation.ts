@@ -11,6 +11,7 @@ export type AppNavItem = {
 
 export const BUYER_NAV: AppNavItem[] = [
   { href: "/buyer/dashboard", label: "overview", icon: "home", exact: true },
+  { href: "/buyer/agent", label: "agent", icon: "sparkles" },
   { href: "/buyer/rfqs", label: "rfqs", icon: "file" },
   { href: "/buyer/messages", label: "messages", icon: "message" },
   { href: "/buyer/saved", label: "saved", icon: "bookmark" },
