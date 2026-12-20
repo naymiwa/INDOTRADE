@@ -69,7 +69,8 @@ async function main() {
   }
 
   console.log("› Removing previous demo accounts");
-  await db.user.deleteMany({ where: { email: { endsWith: DEMO_DOMAIN } } });
+  // Also clears accounts from the pre-rebrand demo domain, whose slugs would otherwise collide.
+  await db.user.deleteMany({ where: { OR: [DEMO_DOMAIN, "@demo.indotrade.test"].map((d) => ({ email: { endsWith: d } })) } });
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 

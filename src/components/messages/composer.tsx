@@ -50,7 +50,7 @@ export function Composer(
           maxLength={2000}
           placeholder={props.mode === "start" && props.placeholder ? props.placeholder : t("placeholder")}
           aria-invalid={!!error}
-          aria-describedby={error ? "content-error" : "content-hint"}
+          aria-describedby={error ? "content-error" : undefined}
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) e.currentTarget.form?.requestSubmit();
           }}
@@ -60,13 +60,9 @@ export function Composer(
           {!pending && <SendHorizontal aria-hidden />}
         </Button>
       </div>
-      {error ? (
+      {error && (
         <p id="content-error" role="alert" className="mt-1.5 text-[13px] text-error">
           {error}
-        </p>
-      ) : (
-        <p id="content-hint" className="mt-1.5 hidden text-[12px] text-subtle sm:block">
-          {t("hint")}
         </p>
       )}
     </form>

@@ -7,17 +7,16 @@ export function StatCard({ icon: Icon, label, value, href, tone = "sage" }: { ic
   const tones = { sage: "bg-sage-50 text-sage-700", sun: "bg-sun-100 text-bark-800", clay: "bg-clay-100 text-clay-700" };
   const body = (
     <>
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", tones[tone])}>
-        <Icon className="size-5" aria-hidden />
+      <span className={cn("grid size-9 shrink-0 place-items-center rounded-lg", tones[tone])}>
+        <Icon className="size-[18px]" aria-hidden />
       </span>
-      {/* Compact row on phones, stacked card from sm up. */}
-      <span className="min-w-0 sm:mt-4 sm:block">
-        <span className="block text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{value}</span>
-        <span className="mt-0.5 block text-sm text-muted">{label}</span>
+      <span className="min-w-0">
+        <span className="block text-xl font-semibold leading-tight tracking-tight text-ink">{value}</span>
+        <span className="block truncate text-[13px] text-muted">{label}</span>
       </span>
     </>
   );
-  const cls = "flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)] sm:block sm:p-5";
+  const cls = "flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-[var(--shadow-card)]";
   return href ? (
     <Link href={href} className={cn(cls, "transition-colors hover:border-line-strong")}>
       {body}

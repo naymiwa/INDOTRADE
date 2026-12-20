@@ -5,6 +5,7 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { requireBuyer } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
+import { writeRfq } from "@/lib/services/rfq-write";
 import { fieldErrors, formValues, type FormState } from "@/lib/validations/form";
 import { ACTIVE_RFQ_STATUSES, rfqSchema } from "@/lib/validations/rfq";
 
@@ -21,64 +22,31 @@ import { ACTIVE_RFQ_STATUSES, rfqSchema } from "@/lib/validations/rfq";
  */
 export async function saveRfq(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireBuyer();
-  const buyerId = user.buyerProfile.id;
-  const rfqId = String(formData.get("id") ?? "") || null;
-
-  if (rfqId) {
-    const draft = await db.rfq.findFirst({ where: { id: rfqId, buyerId, status: "DRAFT" }, select: { id: true } });
-    if (!draft) return { ok: false, formError: "notFound" };
-  }
-
   const parsed = rfqSchema.safeParse({
     ...formValues(formData),
     requiredCertifications: formData.getAll("requiredCertifications"),
     supplierIds: formData.getAll("supplierIds").map(String),
   });
   if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error), formError: "fixErrors" };
-  const { category, supplierIds, intent, visibility, ...data } = parsed.data;
-  const submit = intent === "submit";
 
-  const cat = await db.category.findUniqueOrThrow({ where: { slug: category }, select: { id: true } });
-
-  // Who receives the RFQ — only published suppliers, whatever ids were posted.
-  const invitees =
-    visibility === "INVITED"
-      ? await db.supplierProfile.findMany({ where: { id: { in: supplierIds }, status: "PUBLISHED" }, select: { id: true } })
-      : submit
-        ? await db.supplierProfile.findMany({ where: { status: "PUBLISHED", categories: { some: { id: cat.id } } }, select: { id: true } })
-        : [];
-  if (submit && visibility === "INVITED" && invitees.length === 0) {
-    return { ok: false, errors: { supplierIds: ["pickSupplier"] }, formError: "fixErrors" };
-  }
-  if (submit && invitees.length === 0) return { ok: false, formError: "noSuppliersInCategory" };
-
-  const fields = {
-    ...data,
-    categoryId: cat.id,
-    visibility,
-    ...(submit ? { status: "OPEN" as const, submittedAt: new Date() } : {}),
-  };
-
-  const id = await db.$transaction(async (tx) => {
-    const rfq = rfqId
-      ? await tx.rfq.update({ where: { id: rfqId }, data: fields, select: { id: true } })
-      : await tx.rfq.create({ data: { ...fields, buyerId }, select: { id: true } });
-    // While a draft, the invite list is replaced wholesale; drafts are never visible to suppliers.
-    await tx.rfqInvite.deleteMany({ where: { rfqId: rfq.id } });
-    if (invitees.length) {
-      await tx.rfqInvite.createMany({ data: invitees.map((s) => ({ rfqId: rfq.id, supplierId: s.id })), skipDuplicates: true });
-    }
-    return rfq.id;
+  const result = await writeRfq({
+    buyerId: user.buyerProfile.id,
+    rfqId: String(formData.get("id") ?? "") || null,
+    input: parsed.data,
+    agentRunId: String(formData.get("agentRunId") ?? "") || null,
   });
+  if (!result.ok) return { ok: false, errors: result.errors, formError: result.formError };
 
   revalidatePath("/", "layout");
-  redirect({ href: `/buyer/rfqs/${id}?notice=${submit ? "submitted" : "draft"}`, locale: await getLocale() });
+  redirect({ href: `/buyer/rfqs/${result.id}?notice=${result.submitted ? "submitted" : "draft"}`, locale: await getLocale() });
   return { ok: true };
 }
 
 export async function deleteDraftRfq(rfqId: string) {
   const user = await requireBuyer();
   const { count } = await db.rfq.deleteMany({ where: { id: rfqId, buyerId: user.buyerProfile.id, status: "DRAFT" } });
+  // An agent proposal whose draft was thrown away can be approved again.
+  if (count) await db.agentRun.updateMany({ where: { approvedRfqId: rfqId, buyerId: user.buyerProfile.id }, data: { approvedRfqId: null } });
   revalidatePath("/", "layout");
   return { ok: count === 1 };
 }
