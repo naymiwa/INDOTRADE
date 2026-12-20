@@ -22,7 +22,7 @@ export default async function BuyerProfilePage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader title={t("title")} />
       <Card className="p-5 md:p-8">
         <BuyerProfileForm
           countries={sortedCountries(await getLocale())}

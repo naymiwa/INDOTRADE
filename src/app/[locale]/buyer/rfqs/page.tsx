@@ -46,7 +46,7 @@ export default async function BuyerRfqsPage(props: PageProps<"/[locale]/buyer/rf
   return (
     <div className="space-y-6">
       <FlashToast message={sp.notice === "deleted" ? t("deletedToast") : null} />
-      <PageHeader title={t("title")} description={t("description")} actions={data.counts.all > 0 ? newButton : undefined} />
+      <PageHeader title={t("title")} actions={data.counts.all > 0 ? newButton : undefined} />
       {data.counts.all === 0 ? (
         <EmptyState icon={FileText} title={t("emptyTitle")} description={t("emptyText")} action={newButton} />
       ) : (
@@ -87,10 +87,11 @@ export default async function BuyerRfqsPage(props: PageProps<"/[locale]/buyer/rf
                           {r.deliveryDate && ` · ${t("by", { date: formatDate(r.deliveryDate, locale) })}`}
                         </p>
                       </div>
-                      <div className="hidden text-right sm:block">
-                        <p className="text-lg font-semibold leading-none">{r._count.quotations}</p>
-                        <p className="mt-1 text-[12px] text-muted">{t("quotesOf", { invited: r._count.invites })}</p>
-                      </div>
+                      <span className="hidden items-center gap-1.5 text-sm font-semibold sm:flex" title={t("quotesLabel", { count: r._count.quotations })}>
+                        <FileText className="size-4 text-muted" aria-hidden />
+                        {r._count.quotations}
+                        <span className="sr-only">{t("quotesLabel", { count: r._count.quotations })}</span>
+                      </span>
                       <ArrowRight className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
                     </Link>
                   </li>

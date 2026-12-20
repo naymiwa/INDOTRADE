@@ -19,7 +19,7 @@ export function ActivityList({ items, describe, hrefFor }: { items: ActivityItem
               <Icon className="size-4" aria-hidden />
             </span>
             <div className="min-w-0">
-              <Link href={hrefFor(item)} className="text-sm leading-snug text-ink hover:underline">
+              <Link href={hrefFor(item)} className="line-clamp-2 text-sm leading-snug text-ink hover:underline">
                 {describe(item)}
               </Link>
               <p className="text-xs text-muted">
