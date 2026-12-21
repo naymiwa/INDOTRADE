@@ -41,6 +41,8 @@ export type ExtractResult = {
   brief: SourcingBrief;
   /** Set when a live provider was configured but could not answer, so the offline parser ran instead. */
   fallbackReason?: "error" | "refusal" | "unparsed";
+  /** HTTP status of the failed Claude call, shown to help diagnose setup problems (401 key, 400 billing...). */
+  fallbackStatus?: number;
 };
 
 export const MAX_AGENT_INPUT = 1200;

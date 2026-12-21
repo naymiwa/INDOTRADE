@@ -34,7 +34,7 @@ export async function startAgentRun(_prev: FormState, formData: FormData): Promi
   const result = await extractBrief(input, { buyerCountry: buyer.country, locale, today: new Date() });
   const matches = await matchSuppliers(result.brief, buyerId);
 
-  const proposal: AgentProposal = { version: 1, brief: result.brief, matches, model: result.model, ...(result.fallbackReason ? { fallbackReason: result.fallbackReason } : {}) };
+  const proposal: AgentProposal = { version: 1, brief: result.brief, matches, model: result.model, ...(result.fallbackReason ? { fallbackReason: result.fallbackReason } : {}), ...(result.fallbackStatus ? { fallbackStatus: result.fallbackStatus } : {}) };
   const run = await db.agentRun.create({ data: { buyerId, input, provider: result.provider, proposal }, select: { id: true } });
 
   revalidatePath("/buyer/agent");

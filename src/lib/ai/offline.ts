@@ -100,7 +100,7 @@ const STOP_AFTER = new Set(["for", "to", "from", "with", "by", "in", "and", "unt
 
 /** Indonesian product words → English, so catalogue search still finds English product names. */
 const EN_TERMS: Record<string, string> = {
-  kopi: "coffee", kakao: "cocoa", cokelat: "cocoa", kelapa: "coconut", "gula kelapa": "coconut sugar", kopra: "copra", briket: "briquette",
+  kopi: "coffee", arabika: "arabica", "biji kopi": "green beans", kakao: "cocoa", cokelat: "cocoa", kelapa: "coconut", "gula kelapa": "coconut sugar", kopra: "copra", briket: "briquette",
   mebel: "furniture", jati: "teak", rotan: "rattan", kursi: "chair", meja: "table", tekstil: "textile", kain: "fabric", kaos: "t-shirt",
   kemeja: "shirt", sepatu: "shoes", kulit: "leather", tas: "bags", "rumput laut": "seaweed", rempah: "spice", lada: "pepper", pala: "nutmeg",
   cengkeh: "clove", vanili: "vanilla", "kayu manis": "cinnamon", beras: "rice", singkong: "cassava", udang: "shrimp", ikan: "fish",

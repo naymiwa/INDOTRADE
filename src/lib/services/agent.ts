@@ -43,6 +43,7 @@ export type AgentProposal = {
   matches: SupplierMatch[];
   model: string | null;
   fallbackReason?: "error" | "refusal" | "unparsed";
+  fallbackStatus?: number;
 };
 
 const toKg = (n: number, unit: string) => (unit === "ton" ? n * 1000 : unit === "kg" ? n : null);
