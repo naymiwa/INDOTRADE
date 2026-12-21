@@ -125,6 +125,17 @@ async function main() {
     const supplierId = user.supplierProfile!.id;
     suppliers.set(s.key, { id: supplierId, userId: user.id });
 
+    // Optional profile picture: prisma/seed-images/logos/<supplier-key>.jpg, a square free-licensed
+    // photo of what the supplier makes (see public/images/CREDITS.md). Not a real company logo.
+    const logoPath = path.resolve("prisma", "seed-images", "logos", `${s.key}.jpg`);
+    if (existsSync(logoPath)) {
+      const logo = readFileSync(logoPath);
+      const file = await db.storedFile.create({
+        data: { ownerUserId: user.id, purpose: "LOGO", filename: `${s.key}.jpg`, mimeType: "image/jpeg", size: logo.length, data: logo },
+      });
+      await db.supplierProfile.update({ where: { id: supplierId }, data: { logoFileId: file.id } });
+    }
+
     for (const p of s.products) {
       // Optional illustrative photo: prisma/seed-images/products/<product-slug>.jpg
       // (free-licensed stock photos, see public/images/CREDITS.md). Labelled in the UI.
