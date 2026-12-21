@@ -15,7 +15,7 @@ import { MAX_INVITED_SUPPLIERS, rfqSchema } from "@/lib/validations/rfq";
 /*
  * Sourcing Agent, human in the loop:
  *
- *   1. startAgentRun   buyer text ──▶ brief (Claude or offline) ──▶ matches (DB) ──▶ AgentRun   [nothing sent]
+ *   1. startAgentRun   buyer text ──▶ brief (Gemini, Claude, Grok or offline) ──▶ matches (DB) ──▶ AgentRun   [nothing sent]
  *   2. approveAgentRun buyer ticks suppliers + clicks approve ──▶ RFQ (origin AGENT) + invites
  *
  * Step 2 is the only path from an agent run to a supplier's inbox.

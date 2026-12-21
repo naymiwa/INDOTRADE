@@ -16,6 +16,7 @@ import { CATEGORY_SEED, categoryName } from "@/lib/catalog/categories";
 import { countryName } from "@/lib/catalog/regions";
 import { db } from "@/lib/db";
 import { getLabel } from "@/lib/i18n/server-labels";
+import { providerDisplayName } from "@/lib/ai";
 import { briefIsComplete, getAgentRun, type MatchGap, type MatchReason } from "@/lib/services/agent";
 import { cn } from "@/lib/utils/cn";
 import { formatDate, formatNumber } from "@/lib/utils/format";
@@ -40,7 +41,9 @@ export default async function AgentRunPage(props: PageProps<"/[locale]/buyer/age
   if (!data) notFound();
   const { run, proposal, matches, rfq } = data;
   const { brief } = proposal;
-  const claude = run.provider === "anthropic";
+  const live = run.provider !== "offline";
+  const providerName = providerDisplayName(run.provider);
+  const model = proposal.model ?? providerName;
 
   // Same check the approve action runs, so the button state never lies.
   const complete = briefIsComplete(brief, buyer.country);
@@ -109,7 +112,7 @@ export default async function AgentRunPage(props: PageProps<"/[locale]/buyer/age
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight md:text-[28px]">{brief.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
-            <AgentModeBadge claude={claude} label={claude ? t("byClaude", { model: proposal.model ?? "Claude" }) : t("byOffline")} help={claude ? t("modeClaudeHelp", { model: proposal.model ?? "Claude" }) : t("modeOfflineHelp")} />
+            <AgentModeBadge live={live} label={live ? t("byModel", { model }) : t("byOffline")} help={live ? t("modeConnectedHelp", { model }) : t("modeOfflineHelp")} />
             <span>{formatDate(run.createdAt, locale, { dateStyle: "medium", timeStyle: "short" })}</span>
           </div>
         </div>
