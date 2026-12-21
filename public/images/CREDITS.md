@@ -4,7 +4,7 @@ All photos are from [Unsplash](https://unsplash.com) and used under the [Unsplas
 
 - Photos in `public/images/` illustrate categories and the platform.
 - Photos in `prisma/seed-images/products/` illustrate **fictional demo listings**. The UI labels them "Illustrative photo"; they do not show any real supplier's product.
-- Photos in `prisma/seed-images/logos/` are used as **profile pictures** of the fictional demo suppliers: a square photo of what each one makes. They are not company logos and do not show any real company.
+- Logos in `prisma/seed-images/logos/` are original flat emblems drawn for this project, one per fictional demo supplier, in the NusaSource palette. They are not the logos of any real company and do not use third-party images.
 
 | File | Source |
 |---|---|
@@ -52,21 +52,3 @@ All photos are from [Unsplash](https://unsplash.com) and used under the [Unsplas
 | `prisma/seed-images/products/fermented-cocoa-beans.jpg` | https://images.unsplash.com/photo-1507576164121-220762647800 |
 | `prisma/seed-images/products/dried-seaweed-eucheuma-cottonii.jpg` | https://images.unsplash.com/photo-1702315631724-cb0d0f91d987 |
 | `prisma/seed-images/products/semi-processed-rattan-core.jpg` | https://images.unsplash.com/photo-1777332546595-b28294e9084b |
-| `prisma/seed-images/logos/kelapa-sari.jpg` | https://images.unsplash.com/photo-1621442745928-8f8d98021f35 |
-| `prisma/seed-images/logos/lereng-ijen.jpg` | https://images.unsplash.com/photo-1626402679707-b248aa61e5ff |
-| `prisma/seed-images/logos/gayo-highland.jpg` | https://images.unsplash.com/photo-1764232891094-a4a3e8c517e3 |
-| `prisma/seed-images/logos/nyiur-manis.jpg` | https://images.unsplash.com/photo-1692954795485-cb37ceb56091 |
-| `prisma/seed-images/logos/jepara-teak.jpg` | https://images.unsplash.com/photo-1497219055242-93359eeed651 |
-| `prisma/seed-images/logos/rattan-cirebon.jpg` | https://images.unsplash.com/photo-1668008555730-c390ae0b0247 |
-| `prisma/seed-images/logos/bali-handloom.jpg` | https://images.unsplash.com/photo-1640292343595-889db1c8262e |
-| `prisma/seed-images/logos/pekalongan-batik.jpg` | https://images.unsplash.com/photo-1604973104381-870c92f10343 |
-| `prisma/seed-images/logos/bandung-apparel.jpg` | https://images.unsplash.com/photo-1589793463357-5fb813435467 |
-| `prisma/seed-images/logos/garut-leather.jpg` | https://images.unsplash.com/photo-1647502191516-68a4f8c74ed4 |
-| `prisma/seed-images/logos/sidoarjo-footwear.jpg` | https://images.unsplash.com/photo-1477517787936-70ba786643fd |
-| `prisma/seed-images/logos/spice-islands.jpg` | https://images.unsplash.com/photo-1726924245344-fcf6c2eb67e4 |
-| `prisma/seed-images/logos/lampung-agro.jpg` | https://images.unsplash.com/photo-1777483997189-9d934b0f177d |
-| `prisma/seed-images/logos/toraja-highlands.jpg` | https://images.unsplash.com/photo-1743252878695-367d69dc87a8 |
-| `prisma/seed-images/logos/lombok-seaweed.jpg` | https://images.unsplash.com/photo-1630120390534-0835cfd51b62 |
-| `prisma/seed-images/logos/borneo-fibers.jpg` | https://images.unsplash.com/photo-1607975869331-0fc901d8b5a9 |
-| `prisma/seed-images/logos/surabaya-metal.jpg` | https://images.unsplash.com/photo-1666634157070-6fd830fb5672 |
-| `prisma/seed-images/logos/cikarang-plastics.jpg` | https://images.unsplash.com/photo-1637730177972-0bb1d3a05c43 |

@@ -125,13 +125,13 @@ async function main() {
     const supplierId = user.supplierProfile!.id;
     suppliers.set(s.key, { id: supplierId, userId: user.id });
 
-    // Optional profile picture: prisma/seed-images/logos/<supplier-key>.jpg, a square free-licensed
-    // photo of what the supplier makes (see public/images/CREDITS.md). Not a real company logo.
-    const logoPath = path.resolve("prisma", "seed-images", "logos", `${s.key}.jpg`);
+    // Optional logo: prisma/seed-images/logos/<supplier-key>.png, an original emblem drawn for
+    // this fictional demo supplier (see public/images/CREDITS.md). It is not any real company's logo.
+    const logoPath = path.resolve("prisma", "seed-images", "logos", `${s.key}.png`);
     if (existsSync(logoPath)) {
       const logo = readFileSync(logoPath);
       const file = await db.storedFile.create({
-        data: { ownerUserId: user.id, purpose: "LOGO", filename: `${s.key}.jpg`, mimeType: "image/jpeg", size: logo.length, data: logo },
+        data: { ownerUserId: user.id, purpose: "LOGO", filename: `${s.key}.png`, mimeType: "image/png", size: logo.length, data: logo },
       });
       await db.supplierProfile.update({ where: { id: supplierId }, data: { logoFileId: file.id } });
     }
