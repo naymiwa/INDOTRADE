@@ -23,7 +23,11 @@ for (const [key, value] of Object.entries(process.env)) {
   if (value !== undefined) serverEnv[key] = value;
 }
 serverEnv.DATABASE_URL = testDatabaseUrl;
+serverEnv.GEMINI_API_KEY = "";
+serverEnv.GOOGLE_API_KEY = "";
 serverEnv.ANTHROPIC_API_KEY = "";
+serverEnv.XAI_API_KEY = "";
+serverEnv.GROK_API_KEY = "";
 serverEnv.NEXT_PUBLIC_APP_URL = baseURL;
 serverEnv.NEXT_DIST_DIR = ".next-e2e";
 

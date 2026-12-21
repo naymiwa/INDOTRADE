@@ -31,8 +31,10 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files: never commit real secrets, only the template
+.env
+.env.*
+!.env.example
 
 # vercel
 .vercel
@@ -40,9 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-/src/generated/prisma
-!.env.example
 
 # prisma generated client
 /src/generated

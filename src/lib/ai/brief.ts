@@ -5,8 +5,8 @@ import { COUNTRY_CODES } from "@/lib/catalog/regions";
 
 /*
  * The sourcing brief: what the agent understood from the buyer's free text.
- * Every provider (Claude or the offline parser) must return exactly this
- * shape. Fields the buyer did not state stay null; they are never guessed.
+ * Every provider (Gemini, Claude, Grok or the offline parser) must return
+ * exactly this shape. Fields the buyer did not state stay null; they are never guessed.
  *
  *   free text ──▶ provider.extract() ──▶ SourcingBrief ──▶ supplier matching (code, real DB rows)
  */
@@ -36,10 +36,10 @@ export type ExtractContext = {
 };
 
 export type ExtractResult = {
-  provider: "anthropic" | "offline";
+  provider: "gemini" | "claude" | "grok" | "offline";
   model: string | null;
   brief: SourcingBrief;
-  /** Set when Claude was configured but could not answer, so the offline parser ran instead. */
+  /** Set when a live provider was configured but could not answer, so the offline parser ran instead. */
   fallbackReason?: "error" | "refusal" | "unparsed";
   /** HTTP status of the failed Claude call, shown to help diagnose setup problems (401 key, 400 billing...). */
   fallbackStatus?: number;

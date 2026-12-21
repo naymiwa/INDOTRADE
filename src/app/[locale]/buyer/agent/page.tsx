@@ -6,7 +6,7 @@ import { AgentModeBadge } from "@/components/agent/agent-mode-badge";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { Link } from "@/i18n/navigation";
-import { anthropicConfigured, anthropicModel } from "@/lib/ai";
+import { activeModel, activeProvider } from "@/lib/ai";
 import { requireBuyer } from "@/lib/auth/guards";
 import { listAgentRuns } from "@/lib/services/agent";
 import { formatDate } from "@/lib/utils/format";
@@ -18,7 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AgentPage() {
   const user = await requireBuyer();
   const [t, locale, runs] = await Promise.all([getTranslations("Agent"), getLocale(), listAgentRuns(user.buyerProfile.id)]);
-  const claude = anthropicConfigured();
+  const provider = activeProvider();
+  const providerName = provider?.name ?? null;
+  const model = activeModel() ?? providerName ?? "";
 
   const steps = [
     { icon: MessageSquareText, label: t("step1") },
@@ -30,7 +32,13 @@ export default async function AgentPage() {
     <div className="space-y-6">
       <PageHeader
         title={t("title")}
-        eyebrow={<AgentModeBadge claude={claude} label={claude ? t("modeClaude") : t("modeOffline")} help={claude ? t("modeClaudeHelp", { model: anthropicModel() }) : t("modeOfflineHelp")} />}
+        eyebrow={
+          <AgentModeBadge
+            live={!!provider}
+            label={provider ? t("modeConnected", { provider: providerName! }) : t("modeOffline")}
+            help={provider ? t("modeConnectedHelp", { model }) : t("modeOfflineHelp")}
+          />
+        }
       />
 
       <ol className="flex flex-wrap items-center gap-2 text-sm">
