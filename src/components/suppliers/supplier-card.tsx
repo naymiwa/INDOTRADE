@@ -88,33 +88,23 @@ export function SupplierCard({ supplier }: { supplier: SupplierCardData }) {
           </div>
         </dl>
 
-        {supplier.certifications.length > 0 && (
-          <ul
-            className="mt-3 flex flex-wrap gap-1.5"
-            aria-label={t("documents")}
-          >
-            {supplier.certifications.slice(0, 2).map((c) => (
-              <li
-                key={c.key}
-                className="flex items-center gap-1 text-xs text-bark-700"
-              >
-                <span className="font-medium">{cert(c.key)}</span>
-                <EvidenceBadge
-                  level={c.level}
-                  className="px-1.5 py-0 text-[11px]"
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <footer className="relative mt-auto flex items-center justify-end gap-3 pt-5">
-          <span className="inline-flex items-center gap-1 text-sm font-semibold text-ink">
-            {tc("viewProfile")}{" "}
-            <ArrowRight
-              className="size-4 transition-transform group-hover:translate-x-0.5"
-              aria-hidden
-            />
+        {/* Certifications on the left, the call to action on the same row at the bottom. */}
+        <footer className="relative mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pt-3">
+          {supplier.certifications.length > 0 ? (
+            <ul className="flex flex-col gap-1.5" aria-label={t("documents")}>
+              {supplier.certifications.slice(0, 2).map((c) => (
+                <li key={c.key} className="flex items-center gap-1 whitespace-nowrap text-xs text-bark-700">
+                  <span className="font-medium">{cert(c.key)}</span>
+                  <EvidenceBadge level={c.level} className="px-1.5 py-0 text-[11px]" />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span />
+          )}
+          <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-sage-100 px-3 py-1.5 text-sm font-semibold text-sage-800 transition-colors group-hover:bg-sage-600 group-hover:text-white">
+            {tc("viewProfile")}
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </span>
         </footer>
       </div>
