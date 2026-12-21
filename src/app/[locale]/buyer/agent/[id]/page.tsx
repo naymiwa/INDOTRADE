@@ -129,7 +129,10 @@ export default async function AgentRunPage(props: PageProps<"/[locale]/buyer/age
       </ol>
 
       {proposal.fallbackReason && (
-        <Alert tone="warning">{t(proposal.fallbackReason === "refusal" ? "fallbackRefusal" : proposal.fallbackReason === "unparsed" ? "fallbackUnparsed" : "fallbackError")}</Alert>
+        <Alert tone="warning">
+          {t(proposal.fallbackReason === "refusal" ? "fallbackRefusal" : proposal.fallbackReason === "unparsed" ? "fallbackUnparsed" : "fallbackError")}
+          {proposal.fallbackStatus ? <span className="ml-1 font-mono text-xs text-muted">(HTTP {proposal.fallbackStatus})</span> : null}
+        </Alert>
       )}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

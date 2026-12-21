@@ -51,7 +51,7 @@ export function UserMenu({ name, email, role }: { name: string; email: string; r
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <form action={signOut}>
-          <DropdownMenuItem asChild>
+          <DropdownMenuItem asChild onSelect={(event) => event.preventDefault()}>
             <button type="submit" className="w-full">
               <LogOut /> {t("signOut")}
             </button>

@@ -70,11 +70,7 @@ export default async function HomePage() {
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(#473C3314_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(180deg,black_40%,transparent)]" />
         <Container className="relative grid items-center gap-12 pb-16 pt-10 md:pb-24 md:pt-14 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-sage-200 bg-surface px-3 py-1 text-[13px] font-medium text-sage-800">
-              <Sparkles className="size-3.5" aria-hidden />
-              {t("heroEyebrow")}
-            </p>
-            <h1 className="mt-6 text-[44px] font-bold leading-[1.02] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[72px]">
+            <h1 className="text-[44px] font-bold leading-[1.02] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[72px]">
               {t("heroTitleA")}
               <span className="mt-1 block font-serif text-[1.08em] font-normal italic tracking-[-0.01em] text-sage-600">{t("heroTitleB")}</span>
             </h1>

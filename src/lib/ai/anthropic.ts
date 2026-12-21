@@ -38,7 +38,7 @@ function getClient() {
   return client;
 }
 
-export type ClaudeOutcome = { ok: true; brief: SourcingBrief; model: string } | { ok: false; reason: "error" | "refusal" | "unparsed" };
+export type ClaudeOutcome = { ok: true; brief: SourcingBrief; model: string } | { ok: false; reason: "error" | "refusal" | "unparsed"; status?: number };
 
 export async function extractWithClaude(input: string, ctx: ExtractContext): Promise<ClaudeOutcome> {
   const model = anthropicModel();
@@ -63,8 +63,11 @@ export async function extractWithClaude(input: string, ctx: ExtractContext): Pro
     if (!parsed?.success) return { ok: false, reason: "unparsed" };
     return { ok: true, brief: parsed.data, model: response.model };
   } catch (error) {
-    if (error instanceof Anthropic.APIError) console.error(`[agent] Claude API error ${error.status}: ${error.message}`);
-    else console.error("[agent] Claude request failed", error);
+    if (error instanceof Anthropic.APIError) {
+      console.error(`[agent] Claude API error ${error.status}: ${error.message}`);
+      return { ok: false, reason: "error", status: error.status };
+    }
+    console.error("[agent] Claude request failed", error);
     return { ok: false, reason: "error" };
   }
 }

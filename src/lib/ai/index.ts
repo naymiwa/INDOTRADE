@@ -13,7 +13,13 @@ export async function extractBrief(input: string, ctx: ExtractContext): Promise<
   if (anthropicConfigured()) {
     const out = await extractWithClaude(input, ctx);
     if (out.ok) return { provider: "anthropic", model: out.model, brief: normaliseBrief(out.brief, ctx.today) };
-    return { provider: "offline", model: null, brief: normaliseBrief(extractOffline(input, ctx), ctx.today), fallbackReason: out.reason };
+    return {
+      provider: "offline",
+      model: null,
+      brief: normaliseBrief(extractOffline(input, ctx), ctx.today),
+      fallbackReason: out.reason,
+      ...("status" in out && out.status ? { fallbackStatus: out.status } : {}),
+    };
   }
   return { provider: "offline", model: null, brief: normaliseBrief(extractOffline(input, ctx), ctx.today) };
 }

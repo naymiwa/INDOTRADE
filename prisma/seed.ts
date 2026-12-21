@@ -21,6 +21,17 @@ const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY);
 const daysAhead = (n: number) => new Date(Date.now() + n * DAY);
 
+/** A real (non-demo) supplier may already own a demo company's slug; then the demo copy gets a suffix. */
+async function freeSlug(base: string) {
+  for (let i = 0; ; i++) {
+    const slug = i === 0 ? base : i === 1 ? `${base}-demo` : `${base}-demo-${i}`;
+    if (!(await db.supplierProfile.findUnique({ where: { slug }, select: { id: true } }))) {
+      if (i > 0) console.log(`  note: slug "${base}" belongs to a non-demo supplier, demo profile uses "${slug}"`);
+      return slug;
+    }
+  }
+}
+
 function slugify(s: string) {
   return s
     .toLowerCase()
@@ -69,8 +80,11 @@ async function main() {
   }
 
   console.log("› Removing previous demo accounts");
-  // Also clears accounts from the pre-rebrand demo domain, whose slugs would otherwise collide.
-  await db.user.deleteMany({ where: { OR: [DEMO_DOMAIN, "@demo.indotrade.test"].map((d) => ({ email: { endsWith: d } })) } });
+  // Demo accounts on the current or pre-rebrand domain, plus any supplier profile flagged as demo
+  // whatever its email, so their slugs never block a fresh seed.
+  await db.user.deleteMany({
+    where: { OR: [...[DEMO_DOMAIN, "@demo.indotrade.test"].map((d) => ({ email: { endsWith: d } })), { supplierProfile: { isDemo: true } }] },
+  });
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
 
@@ -87,7 +101,7 @@ async function main() {
           create: {
             contactName: s.contactName,
             companyName: s.companyName,
-            slug: slugify(s.companyName),
+            slug: await freeSlug(slugify(s.companyName)),
             description: s.description,
             province: s.province,
             city: s.city,
