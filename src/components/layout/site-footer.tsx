@@ -2,18 +2,20 @@ import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/navigation/language-switcher";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/i18n/navigation";
+import { getSessionUser } from "@/lib/auth/session";
 import { Logo } from "./logo";
 
 export async function SiteFooter() {
   const t = await getTranslations("Footer");
   const nav = await getTranslations("Nav");
+  const user = await getSessionUser();
 
   const columns = [
     {
       title: t("platform"),
       links: [
         { href: "/suppliers", label: nav("discoverSuppliers") },
-        { href: "/products", label: nav("exploreProducts") },
+        ...(user ? [{ href: "/products", label: nav("exploreProducts") }] : []),
         { href: "/#how-it-works", label: nav("howItWorks") },
         { href: "/#for-suppliers", label: nav("forSuppliers") },
       ],

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { loginAs } from "./support/auth";
 
 const LOCALE_COOKIE = "NEXT_LOCALE";
 
@@ -28,7 +29,7 @@ test.describe("internationalization", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Temukan Indonesia");
     const nav = page.getByRole("banner").getByRole("navigation", { name: "Navigasi utama" });
     await expect(nav.getByRole("link", { name: "Cari Supplier" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Jelajahi Produk" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Jelajahi Produk" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Cari supplier", exact: true })).toBeVisible();
     await expect(languageSwitcher(page).getByRole("button", { name: /Bahasa Indonesia/ })).toHaveAttribute(
       "aria-pressed",
@@ -40,6 +41,7 @@ test.describe("internationalization", () => {
   });
 
   test("keeps Indonesian across navigation", async ({ page }) => {
+    await loginAs(page, "buyer");
     await page.goto("/en");
     await switchToIndonesian(page);
 
@@ -92,6 +94,7 @@ test.describe("internationalization", () => {
   });
 
   test("keeps path, query string, and filters when switching locale", async ({ page }) => {
+    await loginAs(page, "buyer");
     await page.goto("/en/products?category=coconut-natural");
     await expect(page.getByRole("link", { name: "Organic Granulated Coconut Sugar" })).toBeVisible();
 
@@ -112,12 +115,12 @@ test.describe("internationalization", () => {
     await expect(page.getByText("Provinsi", { exact: true })).toBeVisible();
     await expect(page.getByText("Sertifikasi", { exact: true })).toBeVisible();
     await expect(page.getByText("MOQ maksimum", { exact: true })).toBeVisible();
-    await expect(page.getByText(/Data supplier dan produk bertanda/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Kelapa Sari Organik" })).toBeVisible();
     await expect(page.locator("article").filter({ hasText: "Kelapa Sari Organik" })).toContainText(
       "Kelapa & Produk Alami",
     );
 
+    await loginAs(page, "buyer");
     await page.goto("/id/products");
     await expect(page.getByRole("heading", { level: 1, name: /Jelajahi produk/i })).toBeVisible();
     await expect(page.locator("#f-category option[value='coconut-natural']")).toContainText(

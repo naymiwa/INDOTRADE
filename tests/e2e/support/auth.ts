@@ -37,7 +37,8 @@ export async function loginAs(page: Page, role: E2eRole): Promise<void> {
   await page.getByLabel("Password", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
 
-  await expect(page).toHaveURL(new RegExp(`${account.dashboardPath.replace(/\//g, "\\/")}$`));
+  const dashboardPath = account.dashboardPath.replace(/^\/en/, "/(en|id)").replace(/\//g, "\\/");
+  await expect(page).toHaveURL(new RegExp(`${dashboardPath}$`));
   await expect(page.getByRole("main")).toBeVisible();
 }
 

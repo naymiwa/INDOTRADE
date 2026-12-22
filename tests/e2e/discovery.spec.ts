@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { loginAs } from "./support/auth";
 
 async function searchSuppliers(page: Page, query: string) {
   await page.locator("#q").fill(query);
@@ -6,7 +7,7 @@ async function searchSuppliers(page: Page, query: string) {
 }
 
 test.describe("public discovery", () => {
-  test("landing page links to supplier and product discovery", async ({ page }) => {
+  test("landing page shows commodities while product nav is hidden from guests", async ({ page }) => {
     const response = await page.goto("/en");
     expect(response?.ok()).toBe(true);
 
@@ -15,17 +16,29 @@ test.describe("public discovery", () => {
 
     const nav = page.getByRole("banner").getByRole("navigation", { name: "Main navigation" });
     await expect(nav.getByRole("link", { name: "Discover Suppliers" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Explore Products" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Explore Products" })).toHaveCount(0);
 
     await expect(page.getByRole("searchbox", { name: "What do you want to source?" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Find suppliers" })).toBeVisible();
 
+    await expect(page.getByRole("heading", { name: "Explore products by category" })).toBeVisible();
     const categoryLink = page.getByRole("link", { name: /Coffee & Cocoa/ });
     await expect(categoryLink).toBeVisible();
-    await expect(categoryLink).toHaveAttribute("href", "/en/products?category=coffee-cocoa");
+    await expect(categoryLink).toHaveAttribute(
+      "href",
+      `/en/login?next=${encodeURIComponent("/en/products?category=coffee-cocoa")}`,
+    );
 
     await expect(page.getByRole("heading", { name: "Featured suppliers" })).toBeVisible();
     await expect(page.locator('a[href^="/en/suppliers/"]').first()).toBeVisible();
+  });
+
+  test("guests are redirected from the product directory to login", async ({ page }) => {
+    await page.goto("/en/products");
+    await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fproducts$/);
+
+    await page.goto("/id/products?category=coconut-natural");
+    await expect(page).toHaveURL(/\/id\/login\?next=%2Fid%2Fproducts%3Fcategory%3Dcoconut-natural$/);
   });
 
   test("supplier directory lists seeded suppliers", async ({ page }) => {
@@ -75,6 +88,7 @@ test.describe("public discovery", () => {
   });
 
   test("product directory lists seeded products", async ({ page }) => {
+    await loginAs(page, "buyer");
     const response = await page.goto("/en/products");
     expect(response?.ok()).toBe(true);
 
@@ -87,6 +101,7 @@ test.describe("public discovery", () => {
   });
 
   test("product directory category and keyword filters narrow results", async ({ page }) => {
+    await loginAs(page, "buyer");
     await page.goto("/en/products");
 
     await page.locator("#f-category").selectOption("coconut-natural");

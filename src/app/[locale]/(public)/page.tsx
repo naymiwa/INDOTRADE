@@ -12,6 +12,7 @@ import { SupplierCard } from "@/components/suppliers/supplier-card";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/i18n/navigation";
+import { getSessionUser } from "@/lib/auth/session";
 import { categoryName } from "@/lib/catalog/categories";
 import { CTA_PHOTO } from "@/lib/catalog/photos";
 import { getCategoriesWithCounts, getFeaturedSuppliers, getPlatformStats, getProvinceCounts } from "@/lib/services/suppliers";
@@ -40,14 +41,21 @@ function SectionHeading({ eyebrow, title, id, action }: { eyebrow: string; title
 }
 
 export default async function HomePage() {
-  const [t, locale, stats, categories, featured, provinces] = await Promise.all([
+  const [t, locale, stats, categories, featured, provinces, user] = await Promise.all([
     getTranslations("Home"),
     getLocale(),
     getPlatformStats(),
     getCategoriesWithCounts(),
     getFeaturedSuppliers(6),
     getProvinceCounts(),
+    getSessionUser(),
   ]);
+
+  const productsHref = (category?: string) => {
+    const target = `/products${category ? `?category=${category}` : ""}`;
+    if (user) return target;
+    return `/login?next=${encodeURIComponent(`/${locale}${target}`)}`;
+  };
 
   const steps = [
     { icon: MessageSquareText, title: t("p1Title"), text: t("p1Text") },
@@ -90,27 +98,6 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* ── Categories ───────────────────────────────────────── */}
-      <section className="py-16 md:py-24" aria-labelledby="categories-title">
-        <Container>
-          <SectionHeading
-            id="categories-title"
-            eyebrow={t("categoriesEyebrow")}
-            title={t("categoriesTitle")}
-            action={
-              <Link href="/products" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
-                {t("browseAll")} <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            }
-          />
-          <div className="mt-10">
-            <CategoryGrid
-              items={categories.map((c) => ({ slug: c.slug, name: categoryName(c, locale), countLabel: t("categoryCount", { count: c.productCount }) }))}
-            />
-          </div>
-        </Container>
-      </section>
-
       {/* ── How it works ─────────────────────────────────────── */}
       <section id="how-it-works" className="scroll-mt-20 bg-surface py-16 md:py-24" aria-labelledby="how-title">
         <Container>
@@ -122,6 +109,32 @@ export default async function HomePage() {
           </div>
           <div className="mt-14">
             <ProcessSteps steps={steps} />
+          </div>
+        </Container>
+      </section>
+
+      {/* ── Categories ───────────────────────────────────────── */}
+      <section className="py-16 md:py-24" aria-labelledby="categories-title">
+        <Container>
+          <SectionHeading
+            id="categories-title"
+            eyebrow={t("categoriesEyebrow")}
+            title={t("categoriesTitle")}
+            action={
+              <Link href={productsHref()} className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
+                {t("browseAll")} <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            }
+          />
+          <div className="mt-10">
+            <CategoryGrid
+              items={categories.map((c) => ({
+                slug: c.slug,
+                href: productsHref(c.slug),
+                name: categoryName(c, locale),
+                countLabel: t("categoryCount", { count: c.productCount }),
+              }))}
+            />
           </div>
         </Container>
       </section>
