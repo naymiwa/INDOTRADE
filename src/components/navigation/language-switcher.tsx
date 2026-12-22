@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useParams, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+import { useRef, useTransition } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { locales, type AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils/cn";
@@ -16,6 +16,20 @@ export function LanguageSwitcher({ tone = "light", className }: { tone?: "light"
   const search = useSearchParams();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const prefetched = useRef(new Set<string>());
+
+  /** Warm the other language's version of this page while the pointer is on its way to the button. */
+  function prefetchLocale(locale: AppLocale) {
+    if (locale === current) return;
+    const key = `${locale}:${pathname}:${JSON.stringify(params)}:${search.toString()}`;
+    if (prefetched.current.has(key)) return;
+    prefetched.current.add(key);
+    router.prefetch(
+      // @ts-expect-error -- params always match the current pathname
+      { pathname, params, query: Object.fromEntries(search.entries()) },
+      { locale },
+    );
+  }
 
   function switchTo(locale: AppLocale) {
     if (locale === current) return;
@@ -54,6 +68,9 @@ export function LanguageSwitcher({ tone = "light", className }: { tone?: "light"
             type="button"
             lang={locale}
             onClick={() => switchTo(locale)}
+            onPointerEnter={() => prefetchLocale(locale)}
+            onFocus={() => prefetchLocale(locale)}
+            onTouchStart={() => prefetchLocale(locale)}
             aria-pressed={active}
             title={t(locale)}
             className={cn(
