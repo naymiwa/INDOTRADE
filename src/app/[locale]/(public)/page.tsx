@@ -51,11 +51,11 @@ export default async function HomePage() {
     getSessionUser(),
   ]);
 
-  const productsHref = (category?: string) => {
-    const target = `/products${category ? `?category=${category}` : ""}`;
-    if (user) return target;
-    return `/login?next=${encodeURIComponent(`/${locale}${target}`)}`;
-  };
+  const directoryHref = (path: string) =>
+    user ? path : `/login?next=${encodeURIComponent(`/${locale}${path}`)}`;
+  const productsHref = (category?: string) =>
+    directoryHref(`/products${category ? `?category=${category}` : ""}`);
+  const suppliersHref = directoryHref("/suppliers");
 
   const steps = [
     { icon: MessageSquareText, title: t("p1Title"), text: t("p1Text") },
@@ -215,7 +215,7 @@ export default async function HomePage() {
             eyebrow={t("featuredText")}
             title={t("featuredTitle")}
             action={
-              <Link href="/suppliers" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
+              <Link href={suppliersHref} className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
                 {t("allSuppliers")} <ArrowRight className="size-4" aria-hidden />
               </Link>
             }

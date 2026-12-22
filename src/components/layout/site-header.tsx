@@ -14,8 +14,12 @@ export async function SiteHeader() {
   const user = await getSessionUser();
 
   const items = [
-    { href: "/suppliers", label: t("discoverSuppliers") },
-    ...(user ? [{ href: "/products", label: t("exploreProducts") }] : []),
+    ...(user
+      ? [
+          { href: "/suppliers", label: t("discoverSuppliers") },
+          { href: "/products", label: t("exploreProducts") },
+        ]
+      : []),
     { href: "/#how-it-works", label: t("howItWorks") },
     { href: "/#for-suppliers", label: t("forSuppliers") },
   ];

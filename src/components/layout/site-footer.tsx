@@ -14,8 +14,12 @@ export async function SiteFooter() {
     {
       title: t("platform"),
       links: [
-        { href: "/suppliers", label: nav("discoverSuppliers") },
-        ...(user ? [{ href: "/products", label: nav("exploreProducts") }] : []),
+        ...(user
+          ? [
+              { href: "/suppliers", label: nav("discoverSuppliers") },
+              { href: "/products", label: nav("exploreProducts") },
+            ]
+          : []),
         { href: "/#how-it-works", label: nav("howItWorks") },
         { href: "/#for-suppliers", label: nav("forSuppliers") },
       ],
