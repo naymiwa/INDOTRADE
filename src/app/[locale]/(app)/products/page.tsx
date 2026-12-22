@@ -5,7 +5,6 @@ import { AmountWithUnit, FilterGroup, SelectFilter } from "@/components/discover
 import { FilterShell } from "@/components/discovery/filter-shell";
 import { ProductCard } from "@/components/products/product-card";
 import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
@@ -38,7 +37,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
   const activeCount = Object.entries(filters).filter(([k, v]) => !["q", "page", "sort"].includes(k) && v !== undefined).length;
 
   return (
-    <Container className="py-10 md:py-14">
+    <>
       <PageHeader title={t("title")} description={t("description")} />
 
       <form action="" method="get" className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
@@ -153,6 +152,6 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
           </div>
         </section>
       </form>
-    </Container>
+    </>
   );
 }

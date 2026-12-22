@@ -1,9 +1,8 @@
-import { Container } from "@/components/ui/container";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <Container className="py-10 md:py-14">
+    <div>
       <Skeleton className="h-9 w-64" />
       <Skeleton className="mt-3 h-5 w-full max-w-xl" />
       <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
@@ -17,6 +16,6 @@ export default function Loading() {
           </div>
         </div>
       </div>
-    </Container>
+    </div>
   );
 }
