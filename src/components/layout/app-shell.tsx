@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/navigation/language-switcher";
 import { UserMenu } from "@/components/navigation/user-menu";
 import { Link } from "@/i18n/navigation";
-import type { AppNavItem } from "@/lib/navigation";
+import type { AppNavItem, Role } from "@/lib/navigation";
 import { AppMobileNav } from "./app-mobile-nav";
 import { AppSidebarNav } from "./app-sidebar";
 import { Logo } from "./logo";
@@ -14,7 +14,7 @@ type Props = {
   user: {
     name: string;
     email: string;
-    role: "BUYER" | "SUPPLIER";
+    role: Role;
     company: string;
   };
   badges?: Partial<Record<AppNavItem["label"], number>>;
@@ -22,7 +22,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** Workspace layout for both roles: sidebar on desktop, drawer on mobile. */
+/** Workspace layout for every role: sidebar on desktop, drawer on mobile. */
 export async function AppShell({
   items,
   user,
@@ -41,9 +41,7 @@ export async function AppShell({
           <div className="mt-6 rounded-xl bg-surface-2 px-3 py-2.5">
             <p className="truncate text-sm font-semibold">{user.company}</p>
             <p className="text-xs text-muted">
-              {user.role === "BUYER"
-                ? tn("buyerAccount")
-                : tn("supplierAccount")}
+              {tn(`account_${user.role}`)}
             </p>
           </div>
           <nav aria-label={t("workspace")} className="mt-6 flex-1">

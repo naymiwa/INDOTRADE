@@ -2,10 +2,17 @@
  * Sidebar navigation per role. Icons are referenced by name because server
  * components cannot pass functions (icon components) to client components.
  */
+export type Role = "BUYER" | "SUPPLIER" | "ADMIN";
+
+/** Where each role lands after signing in, and where a wrong-role visit is sent. */
+export function dashboardPathFor(role: Role) {
+  return role === "BUYER" ? "/buyer/dashboard" : role === "SUPPLIER" ? "/supplier/dashboard" : "/admin/dashboard";
+}
+
 export type AppNavItem = {
   href: string;
-  label: "overview" | "findSuppliers" | "findProducts" | "rfqs" | "saved" | "messages" | "agent" | "profile" | "companyProfile" | "products" | "documents" | "incomingRfqs";
-  icon: "home" | "store" | "packageSearch" | "file" | "bookmark" | "message" | "sparkles" | "user" | "building" | "package" | "folder" | "inbox";
+  label: "overview" | "findSuppliers" | "findProducts" | "rfqs" | "saved" | "messages" | "agent" | "profile" | "companyProfile" | "products" | "documents" | "incomingRfqs" | "reviewQueue";
+  icon: "home" | "store" | "packageSearch" | "file" | "bookmark" | "message" | "sparkles" | "user" | "building" | "package" | "folder" | "inbox" | "shield";
   exact?: boolean;
 };
 
@@ -27,4 +34,10 @@ export const SUPPLIER_NAV: AppNavItem[] = [
   { href: "/supplier/products", label: "products", icon: "package" },
   { href: "/supplier/documents", label: "documents", icon: "folder" },
   { href: "/supplier/profile", label: "companyProfile", icon: "building" },
+];
+
+export const ADMIN_NAV: AppNavItem[] = [
+  { href: "/admin/dashboard", label: "overview", icon: "home", exact: true },
+  { href: "/admin/documents", label: "reviewQueue", icon: "shield" },
+  { href: "/suppliers", label: "findSuppliers", icon: "store" },
 ];

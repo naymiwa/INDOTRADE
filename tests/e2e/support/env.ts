@@ -71,3 +71,6 @@ export function maintenanceDatabaseUrl(raw: string): string {
 export function quoteIdentifier(identifier: string): string {
   return `"${identifier.replace(/"/g, '""')}"`;
 }
+
+/** Admin account of the E2E database only; the real one is created with `pnpm admin:create`. */
+export const E2E_ADMIN = { email: "admin@e2e.nusasource.test", password: "E2e-only-admin-1" };

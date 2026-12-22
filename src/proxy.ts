@@ -29,6 +29,7 @@ export default function proxy(request: NextRequest) {
   const protectedRoute =
     section === "buyer" ||
     section === "supplier" ||
+    section === "admin" ||
     section === "products" ||
     (section === "suppliers" && rest.length === 1);
   if (protectedRoute && !request.cookies.has(SESSION_COOKIE)) {

@@ -5,7 +5,7 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { setLocaleCookie } from "@/lib/i18n/locale-cookie";
 import { isLocale } from "@/i18n/routing";
-import { dashboardPathFor } from "@/lib/auth/guards";
+import { dashboardPathFor, type Role } from "@/lib/navigation";
 import { createSession, destroySession } from "@/lib/auth/session";
 import { EmailTakenError, authenticate, registerUser } from "@/lib/services/accounts";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
@@ -46,7 +46,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error), values: echo, formError: "fixErrors" };
 
   const locale = await getLocale();
-  let user: { id: string; role: "BUYER" | "SUPPLIER" };
+  let user: { id: string; role: Role };
   try {
     user = await registerUser(parsed.data, isLocale(locale) ? locale : "en");
   } catch (e) {

@@ -9,9 +9,8 @@ import { documentSchema, visibilitySchema } from "@/lib/validations/supplier";
 
 /*
  * Supplier documents are EVIDENCE, not proof. A supplier can only ever create
- * a document in the "uploaded" state; "reviewed" and "verified" are reserved
- * for a platform reviewer (not part of this MVP), so nothing here accepts a
- * review status from the form.
+ * a document in the "uploaded" state; every other status is an admin decision
+ * (see actions/admin.ts), so nothing here accepts a review status from the form.
  */
 export async function uploadDocument(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireSupplier();

@@ -12,10 +12,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "@/i18n/navigation";
+import { dashboardPathFor, type Role } from "@/lib/navigation";
 
-export function UserMenu({ name, email, role }: { name: string; email: string; role: "BUYER" | "SUPPLIER" }) {
+export function UserMenu({ name, email, role }: { name: string; email: string; role: Role }) {
   const t = useTranslations("Nav");
-  const base = role === "BUYER" ? "/buyer" : "/supplier";
   const initials = name
     .split(/\s+/)
     .slice(0, 2)
@@ -36,19 +36,21 @@ export function UserMenu({ name, email, role }: { name: string; email: string; r
         <DropdownMenuLabel>
           {t("signedInAs")}
           <span className="block truncate font-medium text-ink">{email}</span>
-          <span className="block">{role === "BUYER" ? t("buyerAccount") : t("supplierAccount")}</span>
+          <span className="block">{t(`account_${role}`)}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href={`${base}/dashboard`}>
+          <Link href={dashboardPathFor(role)}>
             <LayoutDashboard /> {t("dashboard")}
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href={`${base}/profile`}>
-            <UserRound /> {t("profile")}
-          </Link>
-        </DropdownMenuItem>
+        {role !== "ADMIN" && (
+          <DropdownMenuItem asChild>
+            <Link href={role === "BUYER" ? "/buyer/profile" : "/supplier/profile"}>
+              <UserRound /> {t("profile")}
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <form action={signOut}>
           <DropdownMenuItem asChild onSelect={(event) => event.preventDefault()}>

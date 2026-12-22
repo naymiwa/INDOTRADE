@@ -27,6 +27,9 @@ export type CertificationEvidence = {
 
 const rank: Record<EvidenceDoc["reviewStatus"], number> = { REJECTED: 0, UPLOADED: 1, REVIEWED: 2, VERIFIED: 3 };
 
+/** Review status of one document → the label buyers and suppliers see. */
+export const REVIEW_LEVEL = { UPLOADED: "uploaded", REVIEWED: "reviewed", VERIFIED: "verified", REJECTED: "rejected" } as const satisfies Record<EvidenceDoc["reviewStatus"], EvidenceLevel>;
+
 export function isExpired(date: Date | null, now = new Date()) {
   return !!date && date.getTime() < now.getTime();
 }

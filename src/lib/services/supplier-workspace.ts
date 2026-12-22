@@ -72,6 +72,7 @@ export async function listOwnDocuments(supplierId: string) {
       expiryDate: true,
       reviewStatus: true,
       verificationSource: true,
+      rejectionReason: true,
       visibility: true,
       createdAt: true,
       file: { select: { filename: true, mimeType: true, size: true } },
