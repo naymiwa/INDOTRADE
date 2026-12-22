@@ -13,11 +13,11 @@ NusaSource is a B2B sourcing platform that helps international buyers discover, 
 pnpm install
 cp .env.example .env          # set DATABASE_URL
 pnpm db:deploy                # apply migrations
-pnpm db:seed                  # load clearly-labelled demo data
+pnpm db:seed                  # load demo data
 pnpm dev                      # http://localhost:3000
 ```
 
-Demo accounts (fictional data): `buyer@demo.nusasource.test` and `supplier@demo.nusasource.test`, password `Demo2026!`.
+Demo accounts: `buyer@demo.nusasource.test` and `supplier@demo.nusasource.test`, password `Demo2026!`.
 
 ## Testing (Playwright E2E)
 

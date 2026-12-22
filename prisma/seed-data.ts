@@ -716,14 +716,14 @@ export const BUYERS = [
   {
     email: "buyer@demo.nusasource.test",
     fullName: "Kenji Watanabe",
-    companyName: "Sakura Natural Foods (Demo)",
+    companyName: "Sakura Natural Foods",
     country: "JP",
     businessType: "importer",
   },
   {
     email: "buyer2@demo.nusasource.test",
     fullName: "Femke de Vries",
-    companyName: "Noordzee Home Living (Demo)",
+    companyName: "Noordzee Home Living",
     country: "NL",
     businessType: "retailer",
   },

@@ -24,11 +24,10 @@ const levelOf = { UPLOADED: "uploaded", REVIEWED: "reviewed", VERIFIED: "verifie
 
 export default async function SupplierDashboardPage() {
   const user = await requireSupplier();
-  const [t, tc, tp, ts, tst, locale, unit, data] = await Promise.all([
+  const [t, tc, tp, tst, locale, unit, data] = await Promise.all([
     getTranslations("SupplierDashboard"),
     getTranslations("Common"),
     getTranslations("SupplierProfile"),
-    getTranslations("Products"),
     getTranslations("Status"),
     getLocale(),
     getLabel("Units"),
@@ -163,7 +162,7 @@ export default async function SupplierDashboardPage() {
               {data.products.map((p) => (
                 <li key={p.id}>
                   <Link href={`/supplier/products/${p.id}/edit`} className="group block overflow-hidden rounded-xl border border-line">
-                    <ProductVisual imageId={p.images[0]?.fileId ?? null} categorySlug={p.category.slug} alt={p.name} noImageLabel={ts("noImage")} photoNote={p.isDemo ? ts("stockPhoto") : undefined} />
+                    <ProductVisual imageId={p.images[0]?.fileId ?? null} categorySlug={p.category.slug} alt={p.name} />
                     <div className="p-3">
                       <p className="truncate text-sm font-medium group-hover:underline">{p.name}</p>
                       <p className="mt-0.5 flex items-center justify-between text-xs text-muted">

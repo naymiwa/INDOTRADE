@@ -26,11 +26,6 @@ export function SupplierCard({ supplier }: { supplier: SupplierCardData }) {
             logoFileId={supplier.logoFileId}
             className="size-12 rounded-2xl text-base"
           />
-          {supplier.isDemo && (
-            <Badge tone="demo" title={tc("demoProfile")}>
-              {tc("demo")}
-            </Badge>
-          )}
         </header>
         <div className="mt-3 min-w-0">
           <h3 className="text-[17px] font-semibold leading-snug text-ink">

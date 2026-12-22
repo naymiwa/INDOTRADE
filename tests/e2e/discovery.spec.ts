@@ -36,7 +36,7 @@ test.describe("public discovery", () => {
     await expect(page.locator("#results-heading")).toContainText(/\d+ results?/);
     await expect(page.getByRole("link", { name: "Kelapa Sari Organik" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Kopi Lereng Ijen" })).toBeVisible();
-    await expect(page.getByText(/Supplier and product data marked/)).toBeVisible();
+    await expect(page.getByText(/Supplier and product data marked/)).toHaveCount(0);
   });
 
   test("supplier keyword search filters results and shows an empty state", async ({ page }) => {
@@ -133,7 +133,7 @@ test.describe("public discovery", () => {
       "href",
       `/en/login?next=${encodeURIComponent("/en/suppliers/kelapa-sari-organik")}`,
     );
-    await expect(page.getByText(/Supplier and product data marked/)).toBeVisible();
+    await expect(page.getByText(/Supplier and product data marked/)).toHaveCount(0);
   });
 
   test("unknown supplier slug shows the localized not-found page", async ({ page }) => {

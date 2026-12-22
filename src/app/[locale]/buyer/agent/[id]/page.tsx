@@ -205,7 +205,7 @@ export default async function AgentRunPage(props: PageProps<"/[locale]/buyer/age
           ) : (
             <>
               {matches.length === 0 && <p className="mb-4 rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">{t("noMatches")}</p>}
-              <AgentApprove runId={run.id} matches={approveMatches} complete={complete} demoLabel={tc("demo")} />
+              <AgentApprove runId={run.id} matches={approveMatches} complete={complete} />
             </>
           )}
         </section>
