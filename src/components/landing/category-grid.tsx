@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { categoryPhoto } from "@/lib/catalog/photos";
 import { cn } from "@/lib/utils/cn";
 
-type Item = { slug: string; name: string; countLabel: string };
+type Item = { slug: string; href: string; name: string; countLabel: string };
 
 /** Bento grid of photo cards; the first two tiles are large. */
 export function CategoryGrid({ items }: { items: Item[] }) {
@@ -13,7 +13,7 @@ export function CategoryGrid({ items }: { items: Item[] }) {
       {items.map((c, i) => (
         <li key={c.slug} className={cn(i < 2 && "md:row-span-2", i === 0 && "col-span-2", i === items.length - 1 && items.length % 2 === 0 && "col-span-2 md:col-span-1")}>
           <Link
-            href={`/products?category=${c.slug}`}
+            href={c.href}
             className="group relative flex h-full overflow-hidden rounded-3xl bg-bark-800 focus-visible:outline-offset-4"
           >
             <Image

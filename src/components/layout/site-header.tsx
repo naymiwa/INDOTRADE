@@ -15,7 +15,7 @@ export async function SiteHeader() {
 
   const items = [
     { href: "/suppliers", label: t("discoverSuppliers") },
-    { href: "/products", label: t("exploreProducts") },
+    ...(user ? [{ href: "/products", label: t("exploreProducts") }] : []),
     { href: "/#how-it-works", label: t("howItWorks") },
     { href: "/#for-suppliers", label: t("forSuppliers") },
   ];

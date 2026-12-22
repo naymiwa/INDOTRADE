@@ -11,6 +11,7 @@ import { Input, NativeSelect } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { Link } from "@/i18n/navigation";
+import { requireUser } from "@/lib/auth/guards";
 import { categoryName } from "@/lib/catalog/categories";
 import { UNITS } from "@/lib/catalog/options";
 import { getLabel } from "@/lib/i18n/server-labels";
@@ -24,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProductsPage({ searchParams }: PageProps<"/[locale]/products">) {
+  await requireUser();
   const filters = parseSearch(productSearchSchema, await searchParams);
   const [t, td, tc, locale, unit] = await Promise.all([
     getTranslations("Products"),
