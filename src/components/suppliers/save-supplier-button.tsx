@@ -6,8 +6,19 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { toggleSavedSupplier } from "@/actions/saved-suppliers";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils/cn";
 
-export function SaveSupplierButton({ supplierId, initialSaved }: { supplierId: string; initialSaved: boolean }) {
+export function SaveSupplierButton({
+  supplierId,
+  initialSaved,
+  size,
+  className,
+}: {
+  supplierId: string;
+  initialSaved: boolean;
+  size?: "sm" | "md";
+  className?: string;
+}) {
   const t = useTranslations("SupplierProfile");
   const [saved, setSaved] = useState(initialSaved);
   const [pending, startTransition] = useTransition();
@@ -28,7 +39,15 @@ export function SaveSupplierButton({ supplierId, initialSaved }: { supplierId: s
   }
 
   return (
-    <Button type="button" variant="outline" onClick={onClick} disabled={pending} aria-pressed={saved} className="w-full">
+    <Button
+      type="button"
+      variant="outline"
+      size={size}
+      onClick={onClick}
+      disabled={pending}
+      aria-pressed={saved}
+      className={cn("w-full", className)}
+    >
       {saved ? <BookmarkCheck className="text-sage-700" aria-hidden /> : <Bookmark aria-hidden />}
       {saved ? t("saved") : t("save")}
     </Button>

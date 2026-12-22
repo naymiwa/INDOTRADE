@@ -1,8 +1,7 @@
-import { Bookmark, Send } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { SaveSupplierButton } from "@/components/suppliers/save-supplier-button";
-import { SupplierCard } from "@/components/suppliers/supplier-card";
+import { SavedSupplierCard } from "@/components/suppliers/saved-supplier-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -34,20 +33,8 @@ export default async function SavedSuppliersPage() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           {saved.map(({ card }) => (
-            <li key={card.id} className="flex flex-col gap-2">
-              <div className="flex-1">
-                <SupplierCard supplier={card} />
-              </div>
-              <div className="flex gap-2">
-                <Button asChild size="sm" className="flex-1">
-                  <Link href={`/buyer/rfqs/new?supplier=${card.slug}`}>
-                    <Send aria-hidden /> {t("requestQuote")}
-                  </Link>
-                </Button>
-                <div className="flex-1 [&>button]:h-8 [&>button]:w-full">
-                  <SaveSupplierButton supplierId={card.id} initialSaved />
-                </div>
-              </div>
+            <li key={card.id} className="h-full">
+              <SavedSupplierCard supplier={card} />
             </li>
           ))}
         </ul>
