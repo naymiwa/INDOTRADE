@@ -34,6 +34,27 @@ test.describe("public discovery", () => {
     await expect(page.locator('a[href^="/en/suppliers/"]').first()).toBeVisible();
   });
 
+  test("featured suppliers advance by themselves, hold on hover and can be paused", async ({ page }) => {
+    await page.goto("/en");
+    const deck = page.locator('[aria-roledescription="carousel"]');
+    const active = deck.locator('div:not([inert]) > article h3');
+    await deck.scrollIntoViewIfNeeded();
+    const first = (await active.textContent())!;
+    await expect(active).not.toHaveText(first, { timeout: 9_000 });
+
+    await deck.locator("div:not([inert]) > article").hover();
+    const held = (await active.textContent())!;
+    await page.waitForTimeout(6_000);
+    await expect(active).toHaveText(held);
+
+    await page.getByRole("button", { name: "Pause automatic slides" }).click();
+    await expect(page.getByRole("button", { name: "Play automatic slides" })).toBeVisible();
+    await page.waitForTimeout(6_000);
+    await expect(active).toHaveText(held);
+    await page.getByRole("button", { name: "Next supplier" }).click();
+    await expect(active).not.toHaveText(held);
+  });
+
   test("guests are redirected from the product and supplier directories to login", async ({ page }) => {
     await page.goto("/en/products");
     await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fproducts$/);
