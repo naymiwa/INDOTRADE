@@ -6,13 +6,18 @@ import { getConversation, listConversations, type Party } from "@/lib/services/m
 import { countryName } from "@/lib/catalog/regions";
 import { Composer } from "./composer";
 import { Bubbles, Inbox, ThreadHeader, counterpart } from "./messages-views";
+import { MessagesRefresher } from "./messages-refresher";
 import { ScrollToBottom } from "./scroll-bottom";
-import { ThreadRefresher } from "./thread-refresher";
 
 /* Route bodies shared by /buyer/messages/* and /supplier/messages/*. */
 
 export async function InboxPage({ party, base }: { party: Party; base: string }) {
-  return <Inbox party={party} base={base} conversations={await listConversations(party)} />;
+  return (
+    <>
+      <Inbox party={party} base={base} conversations={await listConversations(party)} />
+      <MessagesRefresher />
+    </>
+  );
 }
 
 export async function ThreadPage({ party, base, id }: { party: Party; base: string; id: string }) {
@@ -38,7 +43,7 @@ export async function ThreadPage({ party, base, id }: { party: Party; base: stri
           conversationId={conversation.id}
           hasUnread={conversation.messages.some((m) => m.senderId !== party.userId && !m.readAt)}
         />
-        <ThreadRefresher />
+        <MessagesRefresher />
       </div>
       <Composer mode="reply" conversationId={conversation.id} />
     </Inbox>

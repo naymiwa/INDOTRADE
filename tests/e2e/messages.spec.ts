@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { AUTH_STATE_PATHS } from "./support/auth";
 
 /*
@@ -7,7 +7,7 @@ import { AUTH_STATE_PATHS } from "./support/auth";
  *   supplier sees unread indicators → reads + replies → buyer sees the reply
  *   and read receipts → reuse instead of duplicate thread → privacy (404 for
  *   other users/roles) → guest redirect → mobile composer → realtime delivery
- *   to an already-open thread.
+ *   in both directions (open thread, while typing, inbox list).
  *
  * Serial on purpose: the tests share one conversation id created by the first
  * test. The seeded demo data has no buyer↔kelapa-sari conversation, so the
@@ -206,31 +206,93 @@ test("composer works on the mobile viewport @mobile", async ({ page }) => {
   await expect(bubble(page, "Mobile check — one more quick question about packaging.")).toBeVisible();
 });
 
-test("an already-open thread shows the counterpart's message without any reload @realtime", async ({
-  page,
-  browser,
-}) => {
-  test.setTimeout(60_000);
+const ROLES = {
+  buyer: { base: "/en/buyer/messages", other: "supplier", rowName: SUPPLIER_NAME },
+  supplier: { base: "/en/supplier/messages", other: "buyer", rowName: BUYER_COMPANY },
+} as const;
 
-  // The supplier keeps the thread open while the buyer sends a new message.
-  const supplierContext = await browser.newContext({ storageState: AUTH_STATE_PATHS.supplier });
-  const supplierPage = await supplierContext.newPage();
+/** Opens one page per role, and fails the test if the receiver's page is ever reloaded. */
+async function withReceiverAndSender(
+  browser: Browser,
+  receiver: keyof typeof ROLES,
+  receiverPath: string,
+  run: (receiverPage: Page, senderPage: Page) => Promise<void>,
+) {
+  const { base, other } = ROLES[receiver];
+  const receiverContext = await browser.newContext({ storageState: AUTH_STATE_PATHS[receiver] });
+  const senderContext = await browser.newContext({ storageState: AUTH_STATE_PATHS[other] });
   try {
-    await supplierPage.goto(`/en/supplier/messages/${conversationId}`);
-    await expect(bubble(supplierPage, FOLLOW_UP)).toBeVisible();
+    const receiverPage = await receiverContext.newPage();
+    const senderPage = await senderContext.newPage();
+    await senderPage.goto(`${ROLES[other].base}/${conversationId}`);
+    await expect(bubble(senderPage, FIRST_MESSAGE)).toBeVisible();
 
-    const buyerPage = await page.context().newPage();
-    await buyerPage.goto(`/en/buyer/messages/${conversationId}`);
-    await sendMessage(buyerPage, "Realtime check — do you also ship to Surabaya?");
-    await buyerPage.close();
+    // Reading the thread first clears older unread messages.
+    await receiverPage.goto(`${base}/${conversationId}`);
+    await expect(bubble(receiverPage, FIRST_MESSAGE)).toBeVisible();
+    await expect(receiverPage.getByLabel(/^\d+ unread$/)).toHaveCount(0);
+    await receiverPage.goto(`${base}${receiverPath}`);
 
-    // The supplier's page must pick it up via the thread refresher alone:
-    // no reload, no navigation on the supplier side.
-    await expect(bubble(supplierPage, "Realtime check — do you also ship to Surabaya?")).toBeVisible({
-      timeout: 15_000,
-    });
-    await expect(supplierPage).toHaveURL(new RegExp(`/en/supplier/messages/${conversationId}$`));
+    let loads = 0;
+    receiverPage.on("load", () => loads++);
+    await run(receiverPage, senderPage);
+    expect(loads, "the receiver's page must not reload").toBe(0);
+    await expect(receiverPage).toHaveURL(new RegExp(`${base}${receiverPath}$`));
   } finally {
-    await supplierContext.close();
+    await receiverContext.close();
+    await senderContext.close();
   }
-});
+}
+
+for (const receiver of ["supplier", "buyer"] as const) {
+  const { other, rowName } = ROLES[receiver];
+
+  test(`${receiver} with the thread open sees a new ${other} message without a reload @realtime`, async ({ browser }) => {
+    test.setTimeout(60_000);
+    await withReceiverAndSender(browser, receiver, `/${conversationId}`, async (receiverPage, senderPage) => {
+      const content = `Realtime check from ${other}`;
+      await sendMessage(senderPage, content);
+      await expect(bubble(receiverPage, content)).toBeVisible({ timeout: 15_000 });
+    });
+  });
+
+  test(`${receiver} keeps the draft while a new ${other} message arrives @realtime`, async ({ browser }) => {
+    test.setTimeout(60_000);
+    await withReceiverAndSender(browser, receiver, `/${conversationId}`, async (receiverPage, senderPage) => {
+      const composer = receiverPage.getByLabel("Message", { exact: true });
+      await composer.click();
+      await composer.pressSequentially("Half a draft");
+      // Move the caret into the text, so a reset to the end would be noticed too.
+      await composer.press("ArrowLeft");
+      await composer.press("ArrowLeft");
+
+      const content = `While typing, from ${other}`;
+      await sendMessage(senderPage, content);
+      await expect(bubble(receiverPage, content)).toBeVisible({ timeout: 15_000 });
+
+      await expect(composer).toHaveValue("Half a draft");
+      await expect(composer).toBeFocused();
+      expect(await composer.evaluate((el: HTMLTextAreaElement) => el.selectionStart)).toBe("Half a dra".length);
+      await receiverPage.keyboard.type("--");
+      await expect(composer).toHaveValue("Half a dra--ft");
+    });
+  });
+
+  test(`${receiver} on the inbox list sees the preview and unread badge update @realtime`, async ({ browser }) => {
+    test.setTimeout(60_000);
+    await withReceiverAndSender(browser, receiver, "", async (receiverPage, senderPage) => {
+      const row = receiverPage
+        .getByRole("navigation", { name: "Conversations" })
+        .getByRole("link", { name: new RegExp(rowName) })
+        .first();
+      await expect(row).toBeVisible();
+      await expect(row.getByLabel(/unread/)).toHaveCount(0);
+
+      const content = `Inbox check from ${other}`;
+      await sendMessage(senderPage, content);
+      await expect(row).toContainText(content, { timeout: 15_000 });
+      await expect(row.getByLabel("1 unread")).toBeVisible();
+      await expect(receiverPage.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: /^Messages/ })).toContainText(/\d/);
+    });
+  });
+}
