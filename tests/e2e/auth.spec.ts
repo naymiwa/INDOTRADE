@@ -34,6 +34,13 @@ test.describe("authentication", () => {
     expect(sessionCookie?.value).toBeTruthy();
   });
 
+  test("signed-in user gets back to the dashboard from the public site @mobile", async ({ page }) => {
+    await loginAs(page, "buyer");
+    await page.goto("/en");
+    await page.getByRole("banner").getByRole("link", { name: "Dashboard", exact: true }).click();
+    await expect(page).toHaveURL(/\/en\/buyer\/dashboard$/);
+  });
+
   test("invalid credentials are rejected without creating a session", async ({ page, context }) => {
     await page.goto("/en/login");
     await submitLogin(page, DEMO_ACCOUNTS.buyer.email, "WrongPassword123");

@@ -1,3 +1,4 @@
+import { LayoutDashboard } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/navigation/language-switcher";
 import { MobileNav } from "@/components/navigation/mobile-nav";
@@ -42,7 +43,7 @@ export async function SiteHeader() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm">
         {t("skipToContent")}
       </a>
-      <Container className="flex h-16 items-center gap-6">
+      <Container className="flex h-16 items-center gap-2 sm:gap-6">
         <Logo />
         <nav aria-label={t("main")} className="hidden flex-1 lg:block">
           <NavLinks items={items} className="flex items-center gap-1" />
@@ -50,7 +51,15 @@ export async function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <LanguageSwitcher className="hidden sm:inline-flex" />
           {user ? (
-            <UserMenu name={name} email={user.email} role={user.role} />
+            <>
+              {/* One click back to the workspace. Icon only on phones; the narrowest screens use the menu. */}
+              <Button asChild variant="dark" size="sm" className="max-[359px]:hidden max-sm:px-2.5">
+                <Link href={dashboard}>
+                  <LayoutDashboard aria-hidden /> <span className="max-sm:sr-only">{t("dashboard")}</span>
+                </Link>
+              </Button>
+              <UserMenu name={name} email={user.email} role={user.role} />
+            </>
           ) : (
             <div className="hidden items-center gap-2 sm:flex">{authActions}</div>
           )}
