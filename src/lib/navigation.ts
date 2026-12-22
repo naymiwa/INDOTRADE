@@ -4,8 +4,8 @@
  */
 export type AppNavItem = {
   href: string;
-  label: "overview" | "findSuppliers" | "rfqs" | "saved" | "messages" | "agent" | "profile" | "companyProfile" | "products" | "documents" | "incomingRfqs";
-  icon: "home" | "search" | "file" | "bookmark" | "message" | "sparkles" | "user" | "building" | "package" | "folder" | "inbox";
+  label: "overview" | "findSuppliers" | "findProducts" | "rfqs" | "saved" | "messages" | "agent" | "profile" | "companyProfile" | "products" | "documents" | "incomingRfqs";
+  icon: "home" | "store" | "packageSearch" | "file" | "bookmark" | "message" | "sparkles" | "user" | "building" | "package" | "folder" | "inbox";
   exact?: boolean;
 };
 
@@ -15,7 +15,8 @@ export const BUYER_NAV: AppNavItem[] = [
   { href: "/buyer/rfqs", label: "rfqs", icon: "file" },
   { href: "/buyer/messages", label: "messages", icon: "message" },
   { href: "/buyer/saved", label: "saved", icon: "bookmark" },
-  { href: "/suppliers", label: "findSuppliers", icon: "search" },
+  { href: "/suppliers", label: "findSuppliers", icon: "store" },
+  { href: "/products", label: "findProducts", icon: "packageSearch" },
   { href: "/buyer/profile", label: "profile", icon: "user" },
 ];
 

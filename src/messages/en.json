@@ -532,6 +532,7 @@
   "AppNav": {
     "overview": "Overview",
     "findSuppliers": "Find suppliers",
+    "findProducts": "Find Products",
     "rfqs": "RFQs",
     "saved": "Saved suppliers",
     "messages": "Messages",

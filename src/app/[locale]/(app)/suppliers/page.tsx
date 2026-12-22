@@ -5,7 +5,6 @@ import { AmountWithUnit, FilterGroup, SelectFilter } from "@/components/discover
 import { FilterShell } from "@/components/discovery/filter-shell";
 import { SupplierRow } from "@/components/suppliers/supplier-row";
 import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
@@ -44,7 +43,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/[local
   const units = UNITS.map((u) => ({ value: u, label: unit(u) }));
 
   return (
-    <Container className="py-10 md:py-14">
+    <>
       <PageHeader title={t("title")} />
 
       <form action="" method="get" className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
@@ -173,6 +172,6 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/[local
           </div>
         </section>
       </form>
-    </Container>
+    </>
   );
 }
