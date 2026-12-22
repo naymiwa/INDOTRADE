@@ -1,17 +1,18 @@
 import "server-only";
 import { db } from "@/lib/db";
+import type { Role } from "@/lib/navigation";
 
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const DOCUMENT_TYPES = ["application/pdf", "image/jpeg", "image/png"] as const;
 
-type Viewer = { userId: string; role: "BUYER" | "SUPPLIER"; supplierId?: string } | null;
+type Viewer = { userId: string; role: Role; supplierId?: string } | null;
 
 /*
  * Who may download a stored file?
  *   product image / logo → anyone, if the product or profile is published (or you own it)
- *   document             → PUBLIC: anyone · BUYERS: signed-in buyers · PRIVATE: owner only
+ *   document             → PUBLIC: anyone · BUYERS: signed-in buyers and admins · PRIVATE: owner only
  */
 export async function getFileForViewer(fileId: string, viewer: Viewer) {
   const file = await db.storedFile.findUnique({
@@ -36,6 +37,6 @@ export async function getFileForViewer(fileId: string, viewer: Viewer) {
   }
   const visibility = file.document?.visibility;
   if (visibility === "PUBLIC") return file;
-  if (visibility === "BUYERS" && viewer?.role === "BUYER") return file;
+  if (visibility === "BUYERS" && (viewer?.role === "BUYER" || viewer?.role === "ADMIN")) return file;
   return null;
 }

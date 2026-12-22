@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Logo } from "@/components/layout/logo";
 import { LanguageSwitcher } from "@/components/navigation/language-switcher";
 import { redirect } from "@/i18n/navigation";
-import { dashboardPathFor } from "@/lib/auth/guards";
+import { dashboardPathFor } from "@/lib/navigation";
 import { getSessionUser } from "@/lib/auth/session";
 
 export default async function AuthLayout({ children }: LayoutProps<"/[locale]">) {

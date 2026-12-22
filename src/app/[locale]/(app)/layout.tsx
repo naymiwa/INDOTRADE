@@ -3,7 +3,8 @@ import { AppShell } from "@/components/layout/app-shell";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getSessionUser } from "@/lib/auth/session";
-import { BUYER_NAV, SUPPLIER_NAV } from "@/lib/navigation";
+import { ADMIN_NAV, BUYER_NAV, SUPPLIER_NAV } from "@/lib/navigation";
+import { pendingReviewCount } from "@/lib/services/document-review";
 import { unreadCount } from "@/lib/services/messages";
 import { buyerQuotesToReview, supplierPendingInvites } from "@/lib/services/rfqs";
 
@@ -36,6 +37,8 @@ export default async function DiscoveryAppLayout({ children }: LayoutProps<"/[lo
         rfqs: await buyerQuotesToReview(buyer.id),
         messages: await unreadCount({ role: "BUYER", userId: user.id, buyerId: buyer.id }),
       }
+    : user.role === "ADMIN"
+    ? { reviewQueue: await pendingReviewCount() }
     : {
         incomingRfqs: await supplierPendingInvites(supplier?.id ?? ""),
         messages: await unreadCount({ role: "SUPPLIER", userId: user.id, supplierId: supplier?.id ?? "" }),
@@ -43,13 +46,13 @@ export default async function DiscoveryAppLayout({ children }: LayoutProps<"/[lo
 
   return (
     <AppShell
-      items={buyer ? BUYER_NAV : SUPPLIER_NAV}
+      items={buyer ? BUYER_NAV : user.role === "ADMIN" ? ADMIN_NAV : SUPPLIER_NAV}
       badges={badges}
       user={{
         name: buyer?.fullName ?? supplier?.contactName ?? user.email,
         email: user.email,
         role: user.role,
-        company: buyer?.companyName ?? supplier?.companyName ?? "",
+        company: buyer?.companyName ?? supplier?.companyName ?? "NusaSource",
       }}
       footerLink={
         supplier?.slug

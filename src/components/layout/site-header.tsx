@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/i18n/navigation";
 import { getSessionUser } from "@/lib/auth/session";
+import { dashboardPathFor } from "@/lib/navigation";
 import { Logo } from "./logo";
 
 export async function SiteHeader() {
@@ -19,7 +20,7 @@ export async function SiteHeader() {
   ];
 
   const name = user?.buyerProfile?.fullName ?? user?.supplierProfile?.contactName ?? user?.email ?? "";
-  const dashboard = user?.role === "SUPPLIER" ? "/supplier/dashboard" : "/buyer/dashboard";
+  const dashboard = dashboardPathFor(user?.role ?? "BUYER");
 
   const authActions = user ? (
     <Button asChild variant="dark" size="md">

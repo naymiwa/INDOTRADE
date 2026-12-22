@@ -17,6 +17,7 @@ datasource db {
 enum Role {
   BUYER
   SUPPLIER
+  ADMIN // platform reviewer; created with `pnpm admin:create`, never by sign-up
 }
 
 enum Locale {
@@ -120,6 +121,7 @@ model User {
   supplierProfile SupplierProfile?
   messages        Message[]
   files           StoredFile[]
+  reviews         SupplierDocument[]
 }
 
 /// The cookie holds a random token; only its SHA-256 hash is stored here,
@@ -308,14 +310,20 @@ model SupplierDocument {
   /// Who/what checked the document. Required for REVIEWED and VERIFIED.
   verificationSource String?
   reviewedAt         DateTime?
+  /// Why an admin rejected the document. Shown to its supplier only.
+  rejectionReason    String?
+  /// The admin who made the latest decision (audit trail, never shown to buyers).
+  reviewedById       String?
   visibility         DocumentVisibility @default(BUYERS)
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
 
-  supplier SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
-  file     StoredFile      @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  supplier   SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  file       StoredFile      @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  reviewedBy User?           @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
 
   @@index([supplierId])
+  @@index([reviewStatus, createdAt])
 }
 
 // ───────────────────────────── Sourcing workflow ─────────────────────────────

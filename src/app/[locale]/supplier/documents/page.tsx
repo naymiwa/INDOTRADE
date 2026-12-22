@@ -113,6 +113,10 @@ export default async function SupplierDocumentsPage() {
                     <p className="mt-1 flex items-center gap-1 text-[12px] text-bark-700">
                       <VisIcon className="size-3.5" aria-hidden /> {t(`visHelp_${d.visibility}`)}
                     </p>
+                    {d.reviewStatus === "REJECTED" && d.rejectionReason && (
+                      <p className="mt-1.5 text-[13px] text-error">{t("rejectionReason", { reason: d.rejectionReason })}</p>
+                    )}
+                    {d.verificationSource && <p className="mt-1.5 text-[13px] text-sage-800">{t("checkedWith", { source: d.verificationSource })}</p>}
                   </div>
                 </div>
                 <DocumentActions id={d.id} fileId={d.fileId} name={d.name} visibility={d.visibility} />

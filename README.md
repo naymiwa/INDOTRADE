@@ -19,6 +19,14 @@ pnpm dev                      # http://localhost:3000
 
 Demo accounts: `buyer@demo.nusasource.test` and `supplier@demo.nusasource.test`, password `Demo2026!`.
 
+### Admin (document review)
+
+An admin checks the documents suppliers upload and marks each one as reviewed, verified (the source is required) or rejected (the reason is required). Private documents stay private: an admin cannot see them. Admin accounts cannot be registered in the app. Create one, or reset its password, from a terminal:
+
+```bash
+ADMIN_EMAIL="you@example.com" ADMIN_PASSWORD="at least 12 characters" pnpm admin:create
+```
+
 ## Testing (Playwright E2E)
 
 E2E tests use Playwright against an isolated PostgreSQL test database (`nsusource_test` by default), reset and seeded before every run. The test server runs on `127.0.0.1:3100` with its own `.next-e2e` output directory, so it can run alongside `pnpm dev` on port 3000.

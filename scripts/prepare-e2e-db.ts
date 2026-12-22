@@ -11,16 +11,17 @@ import "dotenv/config";
 import { spawnSync } from "node:child_process";
 import { Client } from "pg";
 import {
+  E2E_ADMIN,
   assertTestDatabaseUrl,
   getE2eDatabaseUrl,
   maintenanceDatabaseUrl,
   quoteIdentifier,
 } from "../tests/e2e/support/env";
 
-function runCommand(command: string, args: string[], databaseUrl: string) {
+function runCommand(command: string, args: string[], databaseUrl: string, extraEnv: Record<string, string> = {}) {
   const result = spawnSync(command, args, {
     stdio: "inherit",
-    env: { ...process.env, DATABASE_URL: databaseUrl },
+    env: { ...process.env, DATABASE_URL: databaseUrl, ...extraEnv },
   });
   if (result.error) throw result.error;
   if (result.status !== 0) {
@@ -77,6 +78,11 @@ async function main() {
 
   runCommand("pnpm", ["exec", "prisma", "migrate", "deploy"], target.url);
   runCommand("pnpm", ["exec", "tsx", "prisma/seed.ts"], target.url);
+  // Throwaway admin that only ever exists in the test database.
+  runCommand("pnpm", ["exec", "tsx", "scripts/create-admin.ts"], target.url, {
+    ADMIN_EMAIL: E2E_ADMIN.email,
+    ADMIN_PASSWORD: E2E_ADMIN.password,
+  });
 
   console.log(`✓ E2E database "${target.databaseName}" is migrated and seeded.`);
 }

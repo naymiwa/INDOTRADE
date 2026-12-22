@@ -11,6 +11,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "admin:create": "tsx scripts/create-admin.ts",
     "db:reset": "prisma migrate reset --force",
     "postinstall": "prisma generate",
     "test:e2e": "pnpm test:e2e:prepare && playwright test",
