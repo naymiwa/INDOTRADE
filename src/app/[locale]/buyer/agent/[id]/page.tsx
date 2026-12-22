@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Fragment, type ReactNode } from "react";
 import { AgentApprove, type ApproveMatch } from "@/components/agent/agent-approve";
+import { AgentQuestions } from "@/components/agent/agent-questions";
 import { AgentModeBadge } from "@/components/agent/agent-mode-badge";
 import { EvidenceBadge } from "@/components/suppliers/evidence-badge";
 import { Alert } from "@/components/ui/alert";
@@ -17,7 +18,7 @@ import { countryName } from "@/lib/catalog/regions";
 import { db } from "@/lib/db";
 import { getLabel } from "@/lib/i18n/server-labels";
 import { providerDisplayName } from "@/lib/ai";
-import { briefIsComplete, getAgentRun, type MatchGap, type MatchReason } from "@/lib/services/agent";
+import { briefIsComplete, getAgentRun, missingAnswers, type MatchGap, type MatchReason } from "@/lib/services/agent";
 import { cn } from "@/lib/utils/cn";
 import { formatDate, formatNumber } from "@/lib/utils/format";
 
@@ -47,6 +48,13 @@ export default async function AgentRunPage(props: PageProps<"/[locale]/buyer/age
 
   // Same check the approve action runs, so the button state never lies.
   const complete = briefIsComplete(brief, buyer.country);
+  const questions = rfq ? [] : missingAnswers(proposal);
+  const notes = [
+    proposal.removed?.includes("code") ? t("removedCode") : null,
+    proposal.removed?.includes("link") ? t("removedLink") : null,
+    brief.ignoredText ? t("ignored", { text: brief.ignoredText }) : null,
+    brief.extraProducts?.length ? t("extraProducts", { products: brief.extraProducts.join(", ") }) : null,
+  ].filter(Boolean);
   const category = CATEGORY_SEED.find((c) => c.slug === brief.category);
 
   const reasonText = (r: MatchReason): ReactNode => {
@@ -100,7 +108,7 @@ export default async function AgentRunPage(props: PageProps<"/[locale]/buyer/age
   const stage3 = rfq ? (rfq.status === "DRAFT" ? t("tl3Draft") : t("tl3Sent")) : t("tl3");
   const timeline = [
     { label: t("tl1"), done: true },
-    { label: t("tl2", { count: matches.length }), done: true },
+    { label: t("tl2", { count: matches.length }), done: questions.length === 0 },
     { label: stage3, done: !!rfq },
   ];
 
@@ -135,6 +143,14 @@ export default async function AgentRunPage(props: PageProps<"/[locale]/buyer/age
         <Alert tone="warning">
           {t(proposal.fallbackReason === "refusal" ? "fallbackRefusal" : proposal.fallbackReason === "unparsed" ? "fallbackUnparsed" : "fallbackError")}
           {proposal.fallbackStatus ? <span className="ml-1 font-mono text-xs text-muted">(HTTP {proposal.fallbackStatus})</span> : null}
+        </Alert>
+      )}
+
+      {notes.length > 0 && (
+        <Alert tone="warning">
+          {notes.map((n) => (
+            <p key={n}>{n}</p>
+          ))}
         </Alert>
       )}
 
@@ -174,7 +190,7 @@ export default async function AgentRunPage(props: PageProps<"/[locale]/buyer/age
             )}
           </Card>
 
-          {brief.openQuestions.length > 0 && !rfq && (
+          {brief.openQuestions.length > 0 && !rfq && questions.length === 0 && (
             <Card className="p-5">
               <h2 className="flex items-center gap-2 text-[15px] font-semibold">
                 <MessageCircleQuestion className="size-4 text-clay-700" aria-hidden /> {t("questionsTitle")}
@@ -192,8 +208,10 @@ export default async function AgentRunPage(props: PageProps<"/[locale]/buyer/age
         </div>
 
         <section className="min-w-0">
-          <h2 className="mb-3 text-[15px] font-semibold">{t("suppliersTitle")}</h2>
-          {rfq ? (
+          <h2 className="mb-3 text-[15px] font-semibold">{questions.length ? t("questionsTitle") : t("suppliersTitle")}</h2>
+          {questions.length > 0 ? (
+            <AgentQuestions runId={run.id} questions={questions} buyerCountry={buyer.country} />
+          ) : rfq ? (
             <Card className="flex flex-col items-start gap-3 p-5">
               <p className="flex items-center gap-2 font-medium">
                 <Check className="size-4 text-success" aria-hidden /> {t("sentTitle")}
