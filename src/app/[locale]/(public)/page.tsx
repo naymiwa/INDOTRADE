@@ -5,10 +5,9 @@ import { AgentPreview } from "@/components/landing/agent-preview";
 import { ArchipelagoMap } from "@/components/landing/archipelago-map";
 import { CategoryGrid } from "@/components/landing/category-grid";
 import { HeroSearch } from "@/components/landing/hero-search";
+import { FeaturedSuppliersCarousel } from "@/components/landing/featured-suppliers-carousel";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { ProcessSteps } from "@/components/landing/process-steps";
-import { EvidenceLegend } from "@/components/suppliers/evidence-badge";
-import { SupplierCard } from "@/components/suppliers/supplier-card";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/i18n/navigation";
@@ -208,7 +207,7 @@ export default async function HomePage() {
       </section>
 
       {/* ── Featured suppliers ───────────────────────────────── */}
-      <section className="bg-surface py-16 md:py-24" aria-labelledby="featured-title">
+      <section className="overflow-x-clip bg-surface py-16 md:py-24" aria-labelledby="featured-title">
         <Container>
           <SectionHeading
             id="featured-title"
@@ -223,19 +222,8 @@ export default async function HomePage() {
           {featured.length === 0 ? (
             <p className="mt-8 rounded-2xl border border-dashed border-line-strong p-8 text-center text-muted">{t("featuredEmpty")}</p>
           ) : (
-            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {featured.map((s) => (
-                <SupplierCard key={s.id} supplier={s} />
-              ))}
-            </div>
+            <FeaturedSuppliersCarousel suppliers={featured} />
           )}
-          <div className="mt-12 rounded-3xl border border-line bg-canvas p-6 md:p-8">
-            <h3 className="text-lg font-semibold">{t("evidenceTitle")}</h3>
-            <p className="mt-1 text-sm text-muted">{t("evidenceText")}</p>
-            <div className="mt-5">
-              <EvidenceLegend />
-            </div>
-          </div>
         </Container>
       </section>
 
