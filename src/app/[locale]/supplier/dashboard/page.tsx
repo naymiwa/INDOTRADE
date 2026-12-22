@@ -158,20 +158,19 @@ export default async function SupplierDashboardPage() {
               {t("noProducts")}
             </PanelEmpty>
           ) : (
-            <ul className="grid grid-cols-2 gap-3">
+            <ul className="-my-2 divide-y divide-line">
               {data.products.map((p) => (
                 <li key={p.id}>
-                  <Link href={`/supplier/products/${p.id}/edit`} className="group block overflow-hidden rounded-xl border border-line">
-                    <ProductVisual imageId={p.images[0]?.fileId ?? null} categorySlug={p.category.slug} alt={p.name} />
-                    <div className="p-3">
-                      <p className="truncate text-sm font-medium group-hover:underline">{p.name}</p>
-                      <p className="mt-0.5 flex items-center justify-between text-xs text-muted">
-                        <span>
-                          MOQ {formatNumber(p.moq, locale)} {unit(p.moqUnit)}
-                        </span>
-                        <span>{tst(p.status)}</span>
+                  <Link href={`/supplier/products/${p.id}/edit`} className="group flex items-center gap-4 py-3">
+                    <ProductVisual imageId={p.images[0]?.fileId ?? null} categorySlug={p.category.slug} alt={p.name} className="size-12 shrink-0 rounded-lg" />
+                    <div className="min-w-0 flex-1">
+                      <Badge tone={p.status === "PUBLISHED" ? "success" : "neutral"}>{tst(p.status)}</Badge>
+                      <p className="mt-0.5 truncate text-sm font-medium group-hover:underline">{p.name}</p>
+                      <p className="text-[13px] text-muted">
+                        MOQ {formatNumber(p.moq, locale)} {unit(p.moqUnit)}
                       </p>
                     </div>
+                    <ArrowRight className="size-4 text-muted" aria-hidden />
                   </Link>
                 </li>
               ))}
