@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AmountWithUnit, FilterGroup, SelectFilter } from "@/components/discovery/filter-controls";
 import { FilterShell } from "@/components/discovery/filter-shell";
-import { SupplierCard } from "@/components/suppliers/supplier-card";
+import { SupplierRow } from "@/components/suppliers/supplier-row";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -152,10 +152,14 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/[local
               }
             />
           ) : (
-            <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {result.items.map((s) => (
-                <SupplierCard key={s.id} supplier={s} />
-              ))}
+            <div className="mt-4 overflow-hidden rounded-xl border border-line bg-surface">
+              <ul className="divide-y divide-line">
+                {result.items.map((s) => (
+                  <li key={s.id}>
+                    <SupplierRow supplier={s} />
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 
