@@ -21,6 +21,9 @@ const FIRST_MESSAGE = "Hello! Please quote 500 kg of organic coconut sugar with 
 const FOLLOW_UP = "What is the usual lead time for a first container to Jakarta?";
 const REPLY = "Hi — happy to help. Lead time is about four weeks from order confirmation.";
 
+/** browser.newContext() inherits the buyer session from test.use, so signed-out contexts must clear it. */
+const SIGNED_OUT = { cookies: [], origins: [] };
+
 /** The conversation created by the first test, reused by the later ones. */
 let conversationId = "";
 
@@ -146,39 +149,45 @@ test("messaging the same supplier again continues the existing thread", async ({
 
 test("other users and roles cannot open someone else's conversation", async ({ browser }) => {
   test.setTimeout(90_000);
-  const threadUrl = `/en/buyer/messages/${conversationId}`;
 
-  // A second buyer gets a 404, not the thread.
-  const buyer2 = await browser.newContext();
-  const page2 = await buyer2.newPage();
-  try {
-    await page2.goto("/en/login");
-    await page2.getByLabel("Work email", { exact: true }).fill("buyer2@demo.nusasource.test");
-    await page2.getByLabel("Password", { exact: true }).fill("Demo2026!");
-    await page2.getByRole("button", { name: "Sign in", exact: true }).click();
-    // Assert identity, not just the URL, so a wrong session fails loudly here.
-    await expect(page2.getByRole("heading", { level: 1 })).toContainText("Femke");
+  // Another buyer and another supplier each get a 404 on their own role's URL, not the thread.
+  const outsiders = [
+    { email: "buyer2@demo.nusasource.test", firstName: "Femke", url: `/en/buyer/messages/${conversationId}` },
+    { email: "lereng-ijen@demo.nusasource.test", firstName: "Bagus", url: `/en/supplier/messages/${conversationId}` },
+  ];
+  for (const { email, firstName, url } of outsiders) {
+    const context = await browser.newContext({ storageState: SIGNED_OUT });
+    const page = await context.newPage();
+    try {
+      await page.goto("/en/login");
+      await page.getByLabel("Work email", { exact: true }).fill(email);
+      await page.getByLabel("Password", { exact: true }).fill("Demo2026!");
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      // Assert identity, not just the URL, so a wrong session fails loudly here.
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(firstName);
 
-    await page2.goto(threadUrl);
-    await expect(page2.getByText("404")).toBeVisible();
-    await expect(bubble(page2, FIRST_MESSAGE)).toHaveCount(0);
-  } finally {
-    await buyer2.close();
+      await page.goto(url);
+      await expect(page.getByText("404")).toBeVisible();
+      await expect(bubble(page, FIRST_MESSAGE)).toHaveCount(0);
+    } finally {
+      await context.close();
+    }
   }
 
-  // A supplier gets a 404 on the buyer-scoped URL as well.
+  // Even the supplier in this conversation cannot use the buyer-scoped URL.
   const supplier = await browser.newContext({ storageState: AUTH_STATE_PATHS.supplier });
-  const page3 = await supplier.newPage();
+  const supplierPage = await supplier.newPage();
   try {
-    await page3.goto(threadUrl.replace("/buyer/", "/supplier/"));
-    await expect(page3.getByText("404")).toBeVisible();
+    await supplierPage.goto(`/en/buyer/messages/${conversationId}`);
+    await expect(supplierPage).toHaveURL(/\/en\/supplier\/dashboard$/);
+    await expect(bubble(supplierPage, FIRST_MESSAGE)).toHaveCount(0);
   } finally {
     await supplier.close();
   }
 });
 
 test("guests are redirected to login", async ({ browser }) => {
-  const context = await browser.newContext();
+  const context = await browser.newContext({ storageState: SIGNED_OUT });
   const page = await context.newPage();
   try {
     await page.goto("/en/buyer/messages");

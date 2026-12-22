@@ -153,11 +153,15 @@ test.describe("public discovery", () => {
     await expect(page.locator("#documents")).toBeVisible();
 
     const signIn = page.getByRole("link", { name: "Sign in as a buyer to contact suppliers" });
-    await expect(signIn).toBeVisible();
-    await expect(signIn).toHaveAttribute(
-      "href",
-      `/en/login?next=${encodeURIComponent("/en/suppliers/kelapa-sari-organik")}`,
-    );
+    // One in the section bar, one in the contact card.
+    await expect(signIn).toHaveCount(2);
+    for (const link of await signIn.all()) {
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute(
+        "href",
+        `/en/login?next=${encodeURIComponent("/en/suppliers/kelapa-sari-organik")}`,
+      );
+    }
     await expect(page.getByText(/Supplier and product data marked/)).toHaveCount(0);
   });
 

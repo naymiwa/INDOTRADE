@@ -42,15 +42,15 @@ test.describe("internationalization", () => {
 
   test("keeps Indonesian across navigation", async ({ page }) => {
     await loginAs(page, "buyer");
-    await page.goto("/en");
     await switchToIndonesian(page);
 
-    const nav = page.getByRole("banner").getByRole("navigation", { name: "Navigasi utama" });
-    await nav.getByRole("link", { name: "Cari Supplier" }).click();
+    // Directory links live in the workspace sidebar, not in the public header.
+    const nav = page.getByRole("navigation", { name: "Ruang kerja" });
+    await nav.getByRole("link", { name: "Cari supplier" }).click();
     await expect(page).toHaveURL(/\/id\/suppliers$/);
     await expect(page.getByRole("heading", { level: 1, name: /Cari supplier/i })).toBeVisible();
 
-    await nav.getByRole("link", { name: "Jelajahi Produk" }).click();
+    await nav.getByRole("link", { name: "Cari Produk" }).click();
     await expect(page).toHaveURL(/\/id\/products$/);
     await expect(page.getByRole("heading", { level: 1, name: /Jelajahi produk/i })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "id");
@@ -120,7 +120,8 @@ test.describe("internationalization", () => {
     await expect(page.getByText("MOQ maksimum", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Kelapa Sari Organik" })).toBeVisible();
     await expect(page.locator("article").filter({ hasText: "Kelapa Sari Organik" })).toContainText(
-      "Kelapa & Produk Alami",
+      // Directory rows show the supplier's first category only.
+      "Pertanian & Pangan",
     );
 
     await page.goto("/id/products");
