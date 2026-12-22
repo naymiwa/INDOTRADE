@@ -118,6 +118,8 @@
     "featuredEmpty": "Belum ada profil supplier yang dipublikasikan.",
     "previousSupplier": "Supplier sebelumnya",
     "nextSupplier": "Supplier berikutnya",
+    "pauseSuppliers": "Jeda geser otomatis",
+    "playSuppliers": "Putar geser otomatis",
     "showSupplier": "Tampilkan supplier {n} dari {total}",
     "whyTitle": "Mengapa sourcing lewat NusaSource",
     "why1Title": "Supplier dari seluruh nusantara",

@@ -89,7 +89,13 @@ const cardSelect = {
   categories: { select: { slug: true, nameEn: true, nameId: true }, orderBy: { sortOrder: "asc" } },
   products: {
     where: { status: "PUBLISHED" },
-    select: { name: true, moq: true, moqUnit: true },
+    select: {
+      name: true,
+      moq: true,
+      moqUnit: true,
+      createdAt: true,
+      images: { orderBy: { sortOrder: "asc" }, take: 1, select: { fileId: true } },
+    },
     orderBy: { moq: "asc" },
   },
   documents: {
@@ -102,6 +108,8 @@ type CardRow = Prisma.SupplierProfileGetPayload<{ select: typeof cardSelect }>;
 
 function toCard(row: CardRow) {
   const lowestMoq = row.products[0];
+  // Same photo as the cover on the profile page: the oldest published product that has one.
+  const cover = row.products.filter((p) => p.images.length).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())[0];
   return {
     id: row.id,
     slug: row.slug,
@@ -115,6 +123,7 @@ function toCard(row: CardRow) {
     capacityUnit: row.capacityUnit,
     isDemo: row.isDemo,
     logoFileId: row.logoFileId,
+    coverFileId: cover?.images[0].fileId ?? null,
     categories: row.categories,
     productCount: row.products.length,
     lowestMoq: lowestMoq ? { value: lowestMoq.moq, unit: lowestMoq.moqUnit } : null,

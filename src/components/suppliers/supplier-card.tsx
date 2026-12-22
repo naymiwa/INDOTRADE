@@ -1,8 +1,10 @@
+/* eslint-disable @next/next/no-img-element -- served from our own /api/files route */
 import { ArrowRight, Factory, MapPin, PackageCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import { categoryName } from "@/lib/catalog/categories";
+import { categoryPhoto } from "@/lib/catalog/photos";
 import { useLabel } from "@/lib/i18n/labels";
 import type { SupplierCard as SupplierCardData } from "@/lib/services/suppliers";
 import { formatNumber } from "@/lib/utils/format";
@@ -10,7 +12,7 @@ import { EvidenceBadge } from "./evidence-badge";
 import { SaveSupplierButton } from "./save-supplier-button";
 import { SupplierAvatar } from "./supplier-avatar";
 
-/** Rich supplier card used on featured/landing and saved-supplier views. */
+/** Rich supplier card for the landing page: product banner, facts and evidence. */
 export function SupplierCard({
   supplier,
   save,
@@ -27,12 +29,21 @@ export function SupplierCard({
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-pop)]">
-      <div className="flex flex-1 flex-col p-5">
-        <header className="flex items-start justify-between gap-3">
+      {/* Banner: a product photo that fades out into the card. */}
+      <div className="h-36 shrink-0 sm:h-40">
+        <img
+          src={supplier.coverFileId ? `/api/files/${supplier.coverFileId}` : categoryPhoto(supplier.categories[0]?.slug ?? "other-products")}
+          alt=""
+          loading="lazy"
+          className="size-full object-cover [mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
+        />
+      </div>
+      <div className="relative -mt-9 flex flex-1 flex-col px-5 pb-5">
+        <header className="flex items-end justify-between gap-3">
           <SupplierAvatar
             name={supplier.companyName}
             logoFileId={supplier.logoFileId}
-            className="size-12 rounded-2xl text-base"
+            className="size-14 rounded-2xl border-2 border-surface text-base shadow-[var(--shadow-card)]"
           />
           {save && (
             <SaveSupplierButton
