@@ -31,7 +31,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     <html lang={locale} className={`${inter.variable} ${serif.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
+      <body suppressHydrationWarning className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           {children}
           <Toaster />

@@ -28,6 +28,6 @@ export async function toggleSavedSupplier(raw: { supplierId: string }) {
   } else {
     await db.savedSupplier.create({ data: { buyerId: user.buyerProfile.id, supplierId: supplier.id } });
   }
-  revalidatePath("/[locale]/buyer", "layout");
+  revalidatePath("/[locale]", "layout");
   return { ok: true as const, saved: !existing };
 }

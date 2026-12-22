@@ -561,8 +561,6 @@
     "noRfqs": "You have not created an RFQ yet.",
     "noRfqsText": "Describe what you need once and send it to the right suppliers.",
     "quotesCount": "{count, plural, =0 {No quotations} one {# quotation} other {# quotations}}",
-    "savedSuppliers": "Saved suppliers",
-    "noSaved": "Save suppliers from their profile to keep a shortlist here.",
     "recommended": "Suppliers to explore",
     "recommendedNote": "Picked from categories in your RFQs and saved suppliers.",
     "recommendedNoteNew": "Profiles from different regions to get you started.",

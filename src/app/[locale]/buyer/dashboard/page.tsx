@@ -1,32 +1,48 @@
-import { ArrowRight, Bookmark, FileText, Plus, Send, Sparkles } from "lucide-react";
+import { ArrowRight, Bookmark, FileText, Plus, Search, Send, Store } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AgentComposer } from "@/components/agent/agent-composer";
 import { ActivityList } from "@/components/dashboard/activity-list";
 import { RfqStatusBadge } from "@/components/dashboard/status-badges";
 import { Panel, PanelEmpty, StatCard } from "@/components/dashboard/widgets";
-import { SupplierAvatar } from "@/components/suppliers/supplier-avatar";
+import { SupplierRow } from "@/components/suppliers/supplier-row";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Input, NativeSelect } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/pagination";
 import { Link } from "@/i18n/navigation";
 import { requireBuyer } from "@/lib/auth/guards";
+import { categoryName } from "@/lib/catalog/categories";
 import { countryName } from "@/lib/catalog/regions";
 import { getLabel } from "@/lib/i18n/server-labels";
 import { getBuyerDashboard, type ActivityItem } from "@/lib/services/dashboard";
+import { getCategoriesWithCounts, getSavedSupplierIds, getSupplierFilterOptions, searchSuppliers } from "@/lib/services/suppliers";
+import { parseSearch, supplierSearchSchema, toQuery } from "@/lib/validations/search";
 import { formatNumber } from "@/lib/utils/format";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("BuyerDashboard"))("metaTitle") };
 }
 
-export default async function BuyerDashboardPage() {
+export default async function BuyerDashboardPage({ searchParams }: PageProps<"/[locale]/buyer/dashboard">) {
   const user = await requireBuyer();
-  const [t, tc, locale, unit, data] = await Promise.all([
+  const filters = parseSearch(supplierSearchSchema, await searchParams);
+  const [t, tc, td, tsup, locale, unit, data] = await Promise.all([
     getTranslations("BuyerDashboard"),
     getTranslations("Common"),
+    getTranslations("Discovery"),
+    getTranslations("Suppliers"),
     getLocale(),
     getLabel("Units"),
     getBuyerDashboard(user.buyerProfile.id),
   ]);
+  const [result, categories, options, savedIds] = await Promise.all([
+    searchSuppliers({ q: filters.q, category: filters.category, province: filters.province, sort: filters.sort, page: filters.page }),
+    getCategoriesWithCounts(),
+    getSupplierFilterOptions(),
+    getSavedSupplierIds(user.buyerProfile.id),
+  ]);
+  const exploreQuery = { q: filters.q, category: filters.category, province: filters.province, sort: filters.sort };
 
   const describe = (i: ActivityItem) =>
     i.kind === "quote"
@@ -109,55 +125,96 @@ export default async function BuyerDashboardPage() {
         </Panel>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel
-          title={t("savedSuppliers")}
-          action={
-            data.saved.length > 0 && (
-              <Link href="/buyer/saved" className="text-sm font-medium hover:underline">
-                {tc("viewAll")}
-              </Link>
-            )
-          }
-        >
-          {data.saved.length === 0 ? <PanelEmpty>{t("noSaved")}</PanelEmpty> : <SupplierList items={data.saved} />}
-        </Panel>
-        <Panel title={t("recommended")}>
-          {data.recommended.items.length === 0 ? (
-            <PanelEmpty
-              action={
-                <Button asChild size="sm" variant="outline">
-                  <Link href="/buyer/agent">
-                    <Sparkles aria-hidden /> {t("openAgent")}
-                  </Link>
-                </Button>
-              }
-            >
-              {t("noSaved")}
-            </PanelEmpty>
-          ) : (
-            <SupplierList items={data.recommended.items} />
-          )}
-        </Panel>
-      </div>
-    </div>
-  );
-}
-
-function SupplierList({ items }: { items: { id: string; slug: string; companyName: string; province: string; logoFileId: string | null }[] }) {
-  return (
-    <ul className="-my-2 divide-y divide-line">
-      {items.map((s) => (
-        <li key={s.id}>
-          <Link href={`/suppliers/${s.slug}`} className="group flex items-center gap-3 py-2.5">
-            <SupplierAvatar name={s.companyName} logoFileId={s.logoFileId} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium group-hover:underline">{s.companyName}</p>
-              <p className="text-xs text-muted">{s.province}</p>
-            </div>
+      {/* Suppliers to explore — the find-suppliers experience, inline (no side filters). */}
+      <section aria-labelledby="explore-heading">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="explore-heading" className="text-[15px] font-semibold">
+            {t("recommended")}
+          </h2>
+          <Link href="/suppliers" className="text-sm font-medium hover:underline">
+            {tc("viewAll")}
           </Link>
-        </li>
-      ))}
-    </ul>
+        </div>
+
+        <form action="" method="get" className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <label htmlFor="q" className="sr-only">
+            {td("keyword")}
+          </label>
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+            <Input id="q" name="q" type="search" defaultValue={filters.q} placeholder={td("keywordPlaceholder")} className="h-11 pl-9" />
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            <label htmlFor="f-category" className="sr-only">
+              {td("category")}
+            </label>
+            <NativeSelect id="f-category" name="category" defaultValue={filters.category ?? ""} className="h-11">
+              <option value="">{td("allCategories")}</option>
+              {categories.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {categoryName(c, locale)}
+                </option>
+              ))}
+            </NativeSelect>
+            <label htmlFor="f-province" className="sr-only">
+              {td("province")}
+            </label>
+            <NativeSelect id="f-province" name="province" defaultValue={filters.province ?? ""} className="h-11">
+              <option value="">{td("allProvinces")}</option>
+              {options.provinces.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </NativeSelect>
+            <label htmlFor="sort" className="sr-only">
+              {tc("sortBy")}
+            </label>
+            <NativeSelect id="sort" name="sort" defaultValue={filters.sort ?? "relevance"} className="h-11">
+              <option value="relevance">{td("sortRelevance")}</option>
+              <option value="name">{td("sortName")}</option>
+            </NativeSelect>
+            <Button type="submit" size="lg" className="h-11">
+              {tc("search")}
+            </Button>
+          </div>
+        </form>
+
+        {result.items.length === 0 ? (
+          <EmptyState
+            className="mt-4"
+            icon={Store}
+            title={tsup("emptyTitle")}
+            description={tsup("emptyText")}
+            action={
+              <Button asChild variant="outline">
+                <Link href="/buyer/dashboard">{tc("clearFilters")}</Link>
+              </Button>
+            }
+          />
+        ) : (
+          <div className="mt-3 overflow-hidden rounded-xl border border-line bg-surface">
+            <ul className="divide-y divide-line">
+              {result.items.map((s) => (
+                <li key={s.id}>
+                  <SupplierRow supplier={s} save={{ saved: savedIds.has(s.id), iconOnly: true }} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {result.totalPages > 1 && (
+          <div className="mt-8">
+            <Pagination
+              page={result.page}
+              totalPages={result.totalPages}
+              hrefFor={(p) => `/buyer/dashboard${toQuery(exploreQuery, { page: p })}`}
+              labels={{ previous: tc("previous"), next: tc("next"), page: tc("page"), nav: tc("pagination") }}
+            />
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

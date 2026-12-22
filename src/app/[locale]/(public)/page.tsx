@@ -14,7 +14,7 @@ import { Link } from "@/i18n/navigation";
 import { getSessionUser } from "@/lib/auth/session";
 import { categoryName } from "@/lib/catalog/categories";
 import { CTA_PHOTO } from "@/lib/catalog/photos";
-import { getCategoriesWithCounts, getFeaturedSuppliers, getPlatformStats, getProvinceCounts } from "@/lib/services/suppliers";
+import { getCategoriesWithCounts, getFeaturedSuppliers, getPlatformStats, getProvinceCounts, getSavedSupplierIds } from "@/lib/services/suppliers";
 import { formatNumber } from "@/lib/utils/format";
 
 function initialsOf(name: string) {
@@ -55,6 +55,9 @@ export default async function HomePage() {
   const productsHref = (category?: string) =>
     directoryHref(`/products${category ? `?category=${category}` : ""}`);
   const suppliersHref = directoryHref("/suppliers");
+  const savedSupplierIds = user?.buyerProfile
+    ? [...(await getSavedSupplierIds(user.buyerProfile.id))]
+    : undefined;
 
   const steps = [
     { icon: MessageSquareText, title: t("p1Title"), text: t("p1Text") },
@@ -222,7 +225,7 @@ export default async function HomePage() {
           {featured.length === 0 ? (
             <p className="mt-8 rounded-2xl border border-dashed border-line-strong p-8 text-center text-muted">{t("featuredEmpty")}</p>
           ) : (
-            <FeaturedSuppliersCarousel suppliers={featured} />
+            <FeaturedSuppliersCarousel suppliers={featured} savedSupplierIds={savedSupplierIds} />
           )}
         </Container>
       </section>

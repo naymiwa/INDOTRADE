@@ -7,6 +7,7 @@ import { DocumentsTable } from "@/components/suppliers/documents-table";
 import { ProductRow } from "@/components/suppliers/product-row";
 import { EvidenceBadge } from "@/components/suppliers/evidence-badge";
 import { SaveSupplierButton } from "@/components/suppliers/save-supplier-button";
+import { SectionNav } from "@/components/suppliers/section-nav";
 import { SupplierAvatar } from "@/components/suppliers/supplier-avatar";
 import { categoryPhoto } from "@/lib/catalog/photos";
 import { Alert } from "@/components/ui/alert";
@@ -14,7 +15,6 @@ import { Badge } from "@/components/ui/badge";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
-import { Container } from "@/components/ui/container";
 import { Link } from "@/i18n/navigation";
 import { getSessionUser } from "@/lib/auth/session";
 import { categoryName } from "@/lib/catalog/categories";
@@ -65,6 +65,25 @@ export default async function SupplierPage({ params }: Props) {
 
   const coverId = profile.products.find((p) => p.imageIds.length)?.imageIds[0] ?? null;
 
+  /* Compact CTA that stays pinned in the sticky section bar. */
+  const stickyCta: React.ReactNode = profile.isOwner ? (
+    <Button asChild variant="dark" size="sm">
+      <Link href="/supplier/profile">
+        <Pencil aria-hidden /> {t("editProfile")}
+      </Link>
+    </Button>
+  ) : user?.role === "BUYER" ? (
+    <Button asChild size="sm">
+      <Link href={`/buyer/rfqs/new?supplier=${profile.slug}`}>
+        <Send aria-hidden /> {t("requestQuote")}
+      </Link>
+    </Button>
+  ) : user ? null : (
+    <Button asChild size="sm">
+      <Link href={`/login?next=${encodeURIComponent(`/${locale}/suppliers/${profile.slug}`)}`}>{t("signInToSource")}</Link>
+    </Button>
+  );
+
   const fact = (label: string, value: React.ReactNode) => (
     <div className="border-b border-line py-3 last:border-0 sm:grid sm:grid-cols-[180px_1fr] sm:gap-4">
       <dt className="text-[13px] text-muted">{label}</dt>
@@ -73,60 +92,60 @@ export default async function SupplierPage({ params }: Props) {
   );
 
   return (
-    <div className="pb-16">
-      <div className="border-b border-line bg-surface">
-        <Container className="py-8">
-          <Breadcrumbs
-            label={tc("breadcrumb")}
-            items={[{ label: tc("home"), href: "/" }, { label: tn("discoverSuppliers"), href: "/suppliers" }, { label: profile.companyName }]}
+    <div>
+      {/* Hero scrolls away; the section nav + primary CTA stay pinned right under the header. */}
+      <div>
+        <Breadcrumbs
+          label={tc("breadcrumb")}
+          items={[{ label: tc("home"), href: "/" }, { label: tn("discoverSuppliers"), href: "/suppliers" }, { label: profile.companyName }]}
+        />
+        {/* Cover: the supplier's first product photo, else the category photo. */}
+        <div className="relative mt-6 h-40 overflow-hidden rounded-3xl bg-surface-2 md:h-56">
+          <img
+            src={coverId ? `/api/files/${coverId}` : categoryPhoto(profile.categories[0]?.slug ?? "other-products")}
+            alt=""
+            className="size-full object-cover"
           />
-          {/* Cover: the supplier's first product photo, else the category photo. */}
-          <div className="relative mt-6 h-40 overflow-hidden rounded-3xl bg-surface-2 md:h-56">
-            <img
-              src={coverId ? `/api/files/${coverId}` : categoryPhoto(profile.categories[0]?.slug ?? "other-products")}
-              alt=""
-              className="size-full object-cover"
-            />
-            <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgb(40_33_27/0.35))]" />
-          </div>
-          <div className="relative -mt-10 flex flex-col gap-5 px-2 md:flex-row md:items-start md:px-6">
-            <SupplierAvatar name={profile.companyName} logoFileId={profile.logoFileId} size="lg" className="size-20 border-4 border-surface text-2xl shadow-[var(--shadow-card)]" />
-            <div className="min-w-0 flex-1 md:pt-12">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-3xl font-semibold tracking-tight">{profile.companyName}</h1>
-              </div>
-              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="size-4" aria-hidden />
-                  {[profile.city, profile.province, "Indonesia"].filter(Boolean).join(", ")}
-                </span>
-                <span>{bizType(profile.businessType)}</span>
-                {profile.yearEstablished && <span>{tc("established", { year: profile.yearEstablished })}</span>}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {profile.categories.map((c) => (
-                  <Badge key={c.id} tone="sage">
-                    {categoryName(c, locale)}
-                  </Badge>
-                ))}
-              </div>
+          <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_50%,rgb(40_33_27/0.35))]" />
+        </div>
+        <div className="relative -mt-10 flex flex-col gap-5 px-2 md:flex-row md:items-start md:px-6">
+          <SupplierAvatar name={profile.companyName} logoFileId={profile.logoFileId} size="lg" className="size-20 border-4 border-surface text-2xl shadow-[var(--shadow-card)]" />
+          <div className="min-w-0 flex-1 md:pt-12">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-3xl font-semibold tracking-tight">{profile.companyName}</h1>
+            </div>
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="size-4" aria-hidden />
+                {[profile.city, profile.province, "Indonesia"].filter(Boolean).join(", ")}
+              </span>
+              <span>{bizType(profile.businessType)}</span>
+              {profile.yearEstablished && <span>{tc("established", { year: profile.yearEstablished })}</span>}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {profile.categories.map((c) => (
+                <Badge key={c.id} tone="sage">
+                  {categoryName(c, locale)}
+                </Badge>
+              ))}
             </div>
           </div>
-          <nav aria-label={t("sections")} className="mt-8 flex gap-1 overflow-x-auto">
-            {sections.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-bark-700 hover:bg-surface-2 hover:text-ink">
-                {s.label}
-              </a>
-            ))}
-          </nav>
-        </Container>
+        </div>
       </div>
 
-      <Container className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      {/* Sticky head: scroll-spy section nav + persistent start-sourcing CTA. */}
+      <div className="sticky top-16 z-20 -mx-4 border-b border-line bg-canvas/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-canvas/85 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+        <div className="flex h-14 items-center gap-3">
+          <SectionNav sections={sections} ariaLabel={t("sections")} />
+          {stickyCta && <div className="shrink-0">{stickyCta}</div>}
+        </div>
+      </div>
+
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-8">
           {profile.status !== "PUBLISHED" && <Alert tone="warning">{t("draftNote")}</Alert>}
 
-          <section id="overview" className="scroll-mt-24">
+          <section id="overview" className="scroll-mt-[7.5rem]">
             <Card>
               <CardBody>
                 <h2 className="text-lg font-semibold">{t("overview")}</h2>
@@ -158,7 +177,7 @@ export default async function SupplierPage({ params }: Props) {
             </Card>
           </section>
 
-          <section id="products" className="scroll-mt-24">
+          <section id="products" className="scroll-mt-[7.5rem]">
             <h2 className="mb-4 text-lg font-semibold">
               {t("products")} <span className="text-muted">({profile.products.length})</span>
             </h2>
@@ -173,7 +192,7 @@ export default async function SupplierPage({ params }: Props) {
             )}
           </section>
 
-          <section id="capabilities" className="scroll-mt-24">
+          <section id="capabilities" className="scroll-mt-[7.5rem]">
             <Card>
               <CardBody>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -193,7 +212,7 @@ export default async function SupplierPage({ params }: Props) {
             </Card>
           </section>
 
-          <section id="documents" className="scroll-mt-24 space-y-4">
+          <section id="documents" className="scroll-mt-[7.5rem] space-y-4">
             <h2 className="text-lg font-semibold">{t("documents")}</h2>
             <Card>
               <CardBody>
@@ -282,7 +301,7 @@ export default async function SupplierPage({ params }: Props) {
             </Card>
           )}
         </aside>
-      </Container>
+      </div>
     </div>
   );
 }
