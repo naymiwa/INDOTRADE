@@ -31,13 +31,12 @@ export function ProductCard({ product }: { product: ProductCardData }) {
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-pop)]">
-      <ProductVisual imageId={product.imageId} categorySlug={product.category.slug} alt={product.name} noImageLabel={t("noImage")} photoNote={product.isDemo ? t("stockPhoto") : undefined} />
+      <ProductVisual imageId={product.imageId} categorySlug={product.category.slug} alt={product.name} />
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-medium text-sage-700">{categoryName(product.category, locale)}</span>
           <div className="flex gap-1">
             {product.availability !== "AVAILABLE" && <Badge tone="sun">{availability(product.availability)}</Badge>}
-            {product.isDemo && <Badge tone="demo">{tc("demo")}</Badge>}
           </div>
         </div>
         <h3 className="mt-1.5 text-[15px] font-semibold leading-snug text-ink">

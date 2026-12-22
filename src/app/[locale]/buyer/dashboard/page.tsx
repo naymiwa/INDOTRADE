@@ -5,7 +5,6 @@ import { ActivityList } from "@/components/dashboard/activity-list";
 import { RfqStatusBadge } from "@/components/dashboard/status-badges";
 import { Panel, PanelEmpty, StatCard } from "@/components/dashboard/widgets";
 import { SupplierAvatar } from "@/components/suppliers/supplier-avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { requireBuyer } from "@/lib/auth/guards";
@@ -139,7 +138,7 @@ export default async function BuyerDashboardPage() {
             )
           }
         >
-          {data.saved.length === 0 ? <PanelEmpty>{t("noSaved")}</PanelEmpty> : <SupplierList items={data.saved} demoLabel={tc("demo")} />}
+          {data.saved.length === 0 ? <PanelEmpty>{t("noSaved")}</PanelEmpty> : <SupplierList items={data.saved} />}
         </Panel>
         <Panel title={t("recommended")}>
           {data.recommended.items.length === 0 ? (
@@ -155,7 +154,7 @@ export default async function BuyerDashboardPage() {
               {t("noSaved")}
             </PanelEmpty>
           ) : (
-            <SupplierList items={data.recommended.items} demoLabel={tc("demo")} />
+            <SupplierList items={data.recommended.items} />
           )}
         </Panel>
       </div>
@@ -163,7 +162,7 @@ export default async function BuyerDashboardPage() {
   );
 }
 
-function SupplierList({ items, demoLabel }: { items: { id: string; slug: string; companyName: string; province: string; logoFileId: string | null; isDemo: boolean }[]; demoLabel: string }) {
+function SupplierList({ items }: { items: { id: string; slug: string; companyName: string; province: string; logoFileId: string | null }[] }) {
   return (
     <ul className="-my-2 divide-y divide-line">
       {items.map((s) => (
@@ -174,7 +173,6 @@ function SupplierList({ items, demoLabel }: { items: { id: string; slug: string;
               <p className="truncate text-sm font-medium group-hover:underline">{s.companyName}</p>
               <p className="text-xs text-muted">{s.province}</p>
             </div>
-            {s.isDemo && <Badge tone="demo">{demoLabel}</Badge>}
           </Link>
         </li>
       ))}

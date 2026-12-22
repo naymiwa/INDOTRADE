@@ -100,13 +100,11 @@ export default async function SupplierProductsPage(props: PageProps<"/[locale]/s
                     imageId={p.images[0]?.fileId ?? null}
                     categorySlug={p.category.slug}
                     alt=""
-                    noImageLabel=""
-                    className="w-24 shrink-0 rounded-xl [&>span]:hidden"
+                    className="w-24 shrink-0 rounded-xl"
                   />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Badge tone={p.status === "PUBLISHED" ? "success" : "neutral"}>{tst(p.status)}</Badge>
-                      {p.isDemo && <Badge tone="demo">{tc("demo")}</Badge>}
                     </div>
                     <Link href={`/supplier/products/${p.id}/edit`} className="mt-1 block truncate font-semibold hover:underline">
                       {p.name}

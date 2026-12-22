@@ -16,7 +16,6 @@ export const badgeVariants = cva(
         error: "border-error/25 bg-error-soft text-error",
         info: "border-info/25 bg-info-soft text-info",
         outline: "border-line-strong bg-transparent text-muted",
-        demo: "border-dashed border-clay-400 bg-clay-100/60 text-clay-700",
       },
     },
     defaultVariants: { tone: "neutral" },

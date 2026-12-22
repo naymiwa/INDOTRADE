@@ -7,7 +7,6 @@ import { approveAgentRun } from "@/actions/agent";
 import { useErrorText } from "@/components/forms/use-error-text";
 import { SupplierAvatar } from "@/components/suppliers/supplier-avatar";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useFormSubmit } from "@/components/workspace/use-form-submit";
 import { Link } from "@/i18n/navigation";
@@ -17,7 +16,7 @@ import { MAX_INVITED_SUPPLIERS } from "@/lib/validations/rfq";
 export type ApproveMatch = {
   supplierId: string;
   preselected: boolean;
-  supplier: { slug: string; companyName: string; province: string; logoFileId: string | null; isDemo: boolean };
+  supplier: { slug: string; companyName: string; province: string; logoFileId: string | null };
   /** Reasons and gaps, already rendered on the server (they need label lookups). */
   reasons: ReactNode[];
   gaps: ReactNode[];
@@ -27,7 +26,7 @@ export type ApproveMatch = {
  * The human-in-the-loop step: the buyer picks which proposed suppliers receive
  * the RFQ. Nothing reaches a supplier until "Approve & send" is clicked.
  */
-export function AgentApprove({ runId, matches, complete, demoLabel }: { runId: string; matches: ApproveMatch[]; complete: boolean; demoLabel: string }) {
+export function AgentApprove({ runId, matches, complete }: { runId: string; matches: ApproveMatch[]; complete: boolean }) {
   const t = useTranslations("Agent");
   const err = useErrorText();
   const [selected, setSelected] = useState<string[]>(() => matches.filter((m) => m.preselected).map((m) => m.supplierId));
@@ -70,7 +69,6 @@ export function AgentApprove({ runId, matches, complete, demoLabel }: { runId: s
                         {m.supplier.companyName}
                       </Link>
                       <span className="text-xs text-muted">{m.supplier.province}</span>
-                      {m.supplier.isDemo && <Badge tone="demo">{demoLabel}</Badge>}
                     </span>
                     <span className="mt-2 flex flex-wrap gap-1.5">
                       {m.reasons.map((r, i) => (

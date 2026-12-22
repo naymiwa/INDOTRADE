@@ -4,7 +4,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AmountWithUnit, FilterGroup, SelectFilter } from "@/components/discovery/filter-controls";
 import { FilterShell } from "@/components/discovery/filter-shell";
 import { ProductCard } from "@/components/products/product-card";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -150,11 +149,6 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
               labels={{ previous: tc("previous"), next: tc("next"), page: tc("page"), nav: tc("pagination") }}
             />
           </div>
-          {result.items.some((p) => p.isDemo) && (
-            <Alert tone="info" className="mt-8">
-              {tc("demoNotice")}
-            </Alert>
-          )}
         </section>
       </form>
     </Container>

@@ -94,7 +94,6 @@ export default async function SupplierPage({ params }: Props) {
             <div className="min-w-0 flex-1 md:pt-12">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-3xl font-semibold tracking-tight">{profile.companyName}</h1>
-                {profile.isDemo && <Badge tone="demo">{tc("demoProfile")}</Badge>}
               </div>
               <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                 <span className="inline-flex items-center gap-1">
@@ -282,7 +281,6 @@ export default async function SupplierPage({ params }: Props) {
               </CardBody>
             </Card>
           )}
-          {profile.isDemo && <Alert tone="info">{tc("demoNotice")}</Alert>}
         </aside>
       </Container>
     </div>
