@@ -10,6 +10,8 @@ import { invalidProps, useFormSubmit } from "@/components/workspace/use-form-sub
 import { MAX_AGENT_INPUT } from "@/lib/ai/brief";
 import { cn } from "@/lib/utils/cn";
 
+const REJECTIONS = ["reject_gibberish", "reject_unclear", "reject_off_topic", "reject_prohibited"] as const;
+
 /** Free-text request box. While the server works, it walks through the agent's three stages. */
 export function AgentComposer() {
   const t = useTranslations("Agent");
@@ -28,7 +30,8 @@ export function AgentComposer() {
   }, [pending]);
 
   const examples = [t("example1"), t("example2"), t("example3")];
-  const error = err(state.errors?.request ?? state.formError);
+  const rejected = REJECTIONS.find((r) => r === state.formError);
+  const error = rejected ? undefined : err(state.errors?.request ?? state.formError);
 
   return (
     <form onSubmit={onSubmit} noValidate className="rounded-2xl border border-line bg-[linear-gradient(120deg,#F5F8EC,#FFF3D9)] p-4 md:p-6">
@@ -51,6 +54,19 @@ export function AgentComposer() {
         <p id="request-error" role="alert" className="mt-1.5 text-[13px] text-error">
           {error}
         </p>
+      )}
+
+      {rejected && !pending && (
+        <div role="alert" className="mt-3 rounded-xl border border-sun-300 bg-surface px-4 py-3 text-sm">
+          <p className="font-medium">{t(rejected)}</p>
+          <p className="mt-2 text-muted">{t("rejectHelpTitle")}</p>
+          <ul className="mt-1 list-disc pl-5 text-muted">
+            <li>{t("rejectHelp1")}</li>
+            <li>{t("rejectHelp2")}</li>
+            <li>{t("rejectHelp3")}</li>
+          </ul>
+          <p className="mt-2">{t("rejectExample")}</p>
+        </div>
       )}
 
       <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

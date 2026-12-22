@@ -1,50 +1,44 @@
-import { Search, Store } from "lucide-react";
+import { PackageSearch, Search } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AmountWithUnit, FilterGroup, SelectFilter } from "@/components/discovery/filter-controls";
 import { FilterShell } from "@/components/discovery/filter-shell";
-import { SupplierCard } from "@/components/suppliers/supplier-card";
-import { Alert } from "@/components/ui/alert";
+import { ProductCard } from "@/components/products/product-card";
 import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input, NativeSelect } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { Link } from "@/i18n/navigation";
+import { requireUser } from "@/lib/auth/guards";
 import { categoryName } from "@/lib/catalog/categories";
-import { CERTIFICATIONS, UNITS } from "@/lib/catalog/options";
+import { UNITS } from "@/lib/catalog/options";
 import { getLabel } from "@/lib/i18n/server-labels";
-import { getCategoriesWithCounts, getSupplierFilterOptions, searchSuppliers } from "@/lib/services/suppliers";
-import { parseSearch, supplierSearchSchema, toQuery } from "@/lib/validations/search";
+import { getProductFilterOptions, searchProducts } from "@/lib/services/products";
+import { getCategoriesWithCounts } from "@/lib/services/suppliers";
+import { parseSearch, productSearchSchema, toQuery } from "@/lib/validations/search";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Suppliers");
+  const t = await getTranslations("Products");
   return { title: t("metaTitle"), description: t("description") };
 }
 
-export default async function SuppliersPage({ searchParams }: PageProps<"/[locale]/suppliers">) {
-  const filters = parseSearch(supplierSearchSchema, await searchParams);
-  const [t, td, tc, locale, cert, unit] = await Promise.all([
-    getTranslations("Suppliers"),
+export default async function ProductsPage({ searchParams }: PageProps<"/[locale]/products">) {
+  await requireUser();
+  const filters = parseSearch(productSearchSchema, await searchParams);
+  const [t, td, tc, locale, unit] = await Promise.all([
+    getTranslations("Products"),
     getTranslations("Discovery"),
     getTranslations("Common"),
     getLocale(),
-    getLabel("Certification"),
     getLabel("Units"),
   ]);
-  const [result, categories, options] = await Promise.all([
-    searchSuppliers(filters),
-    getCategoriesWithCounts(),
-    getSupplierFilterOptions(),
-  ]);
-
+  const [result, categories, options] = await Promise.all([searchProducts(filters), getCategoriesWithCounts(), getProductFilterOptions()]);
   const activeCount = Object.entries(filters).filter(([k, v]) => !["q", "page", "sort"].includes(k) && v !== undefined).length;
-  const units = UNITS.map((u) => ({ value: u, label: unit(u) }));
 
   return (
-    <Container className="py-10 md:py-14">
-      <PageHeader title={t("title")} />
+    <>
+      <PageHeader title={t("title")} description={t("description")} />
 
       <form action="" method="get" className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
         <aside aria-label={tc("filters")}>
@@ -56,44 +50,32 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/[local
                   name="category"
                   value={filters.category}
                   placeholder={td("allCategories")}
-                  options={categories.map((c) => ({ value: c.slug, label: categoryName(c, locale) }))}
+                  options={categories.map((c) => ({ value: c.slug, label: `${categoryName(c, locale)} (${c.productCount})` }))}
                 />
               </FilterGroup>
-              <FilterGroup label={td("province")} htmlFor="f-province">
-                <SelectFilter
-                  id="f-province"
-                  name="province"
-                  value={filters.province}
-                  placeholder={td("allProvinces")}
-                  options={options.provinces.map((p) => ({ value: p, label: p }))}
-                />
+              <FilterGroup label={td("origin")} htmlFor="f-province">
+                <SelectFilter id="f-province" name="province" value={filters.province} placeholder={td("allProvinces")} options={options.provinces.map((p) => ({ value: p, label: p }))} />
               </FilterGroup>
-              <FilterGroup label={td("certification")} htmlFor="f-cert" hint={td("certificationHint")}>
+              <FilterGroup label={td("supplier")} htmlFor="f-supplier">
                 <SelectFilter
-                  id="f-cert"
-                  name="certification"
-                  value={filters.certification}
-                  placeholder={td("anyCertification")}
-                  options={CERTIFICATIONS.map((c) => ({ value: c, label: cert(c) }))}
-                />
-              </FilterGroup>
-              <FilterGroup label={td("evidence")} htmlFor="f-evidence">
-                <SelectFilter
-                  id="f-evidence"
-                  name="evidence"
-                  value={filters.evidence}
-                  placeholder={td("evidenceAny")}
-                  options={[
-                    { value: "documented", label: td("evidenceDocumented") },
-                    { value: "reviewed", label: td("evidenceReviewed") },
-                  ]}
+                  id="f-supplier"
+                  name="supplier"
+                  value={filters.supplier}
+                  placeholder={td("allSuppliers")}
+                  options={options.suppliers.map((s) => ({ value: s.slug, label: s.companyName }))}
                 />
               </FilterGroup>
               <FilterGroup label={td("moq")} htmlFor="f-moq" hint={td("unitRequired")}>
-                <AmountWithUnit id="f-moq" name="moqMax" unitName="moqUnit" value={filters.moqMax} unit={filters.moqUnit} placeholder={td("moqPlaceholder")} unitPlaceholder={td("unit")} units={units} />
-              </FilterGroup>
-              <FilterGroup label={td("capacity")} htmlFor="f-cap">
-                <AmountWithUnit id="f-cap" name="capacityMin" unitName="capacityUnit" value={filters.capacityMin} unit={filters.capacityUnit} placeholder={td("moqPlaceholder")} unitPlaceholder={td("unit")} units={units} />
+                <AmountWithUnit
+                  id="f-moq"
+                  name="moqMax"
+                  unitName="moqUnit"
+                  value={filters.moqMax}
+                  unit={filters.moqUnit}
+                  placeholder={td("moqPlaceholder")}
+                  unitPlaceholder={td("unit")}
+                  units={UNITS.map((u) => ({ value: u, label: unit(u) }))}
+                />
               </FilterGroup>
               <div className="flex gap-2 pt-1">
                 <Button type="submit" className="flex-1">
@@ -101,7 +83,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/[local
                 </Button>
                 {activeCount > 0 && (
                   <Button asChild variant="ghost">
-                    <Link href="/suppliers">{tc("clearFilters")}</Link>
+                    <Link href="/products">{tc("clearFilters")}</Link>
                   </Button>
                 )}
               </div>
@@ -125,6 +107,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/[local
               <NativeSelect id="sort" name="sort" defaultValue={filters.sort ?? "relevance"} className="h-11 flex-1 sm:w-auto sm:flex-none">
                 <option value="relevance">{td("sortRelevance")}</option>
                 <option value="name">{td("sortName")}</option>
+                <option value="moq">{td("sortMoq")}</option>
               </NativeSelect>
               <Button type="submit" size="lg" className="h-11">
                 {tc("search")}
@@ -132,28 +115,29 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/[local
             </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-between">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
             <h2 id="results-heading" className="text-sm font-semibold text-muted" aria-live="polite">
               {tc("results", { count: result.total })}
             </h2>
+            <p className="text-xs text-muted">{t("indicativeNote")}</p>
           </div>
 
           {result.items.length === 0 ? (
             <EmptyState
               className="mt-4"
-              icon={Store}
+              icon={PackageSearch}
               title={t("emptyTitle")}
               description={t("emptyText")}
               action={
                 <Button asChild variant="outline">
-                  <Link href="/suppliers">{tc("clearFilters")}</Link>
+                  <Link href="/products">{tc("clearFilters")}</Link>
                 </Button>
               }
             />
           ) : (
-            <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {result.items.map((s) => (
-                <SupplierCard key={s.id} supplier={s} />
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {result.items.map((p) => (
+                <ProductCard key={p.id} product={p} />
               ))}
             </div>
           )}
@@ -162,17 +146,12 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/[local
             <Pagination
               page={result.page}
               totalPages={result.totalPages}
-              hrefFor={(p) => `/suppliers${toQuery(filters, { page: p })}`}
+              hrefFor={(p) => `/products${toQuery(filters, { page: p })}`}
               labels={{ previous: tc("previous"), next: tc("next"), page: tc("page"), nav: tc("pagination") }}
             />
           </div>
-          {result.items.some((s) => s.isDemo) && (
-            <Alert tone="info" className="mt-8">
-              {tc("demoNotice")}
-            </Alert>
-          )}
         </section>
       </form>
-    </Container>
+    </>
   );
 }

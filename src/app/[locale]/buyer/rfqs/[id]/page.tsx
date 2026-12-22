@@ -184,7 +184,6 @@ export default async function BuyerRfqDetailPage(props: PageProps<"/[locale]/buy
                         </div>
                         <div className="mt-2 flex flex-wrap gap-1">
                           <QuotationStatusBadge status={q.status} />
-                          {q.supplier.isDemo && <Badge tone="demo">{tc("demo")}</Badge>}
                         </div>
                       </th>
                     ))}

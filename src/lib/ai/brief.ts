@@ -10,7 +10,13 @@ import { COUNTRY_CODES } from "@/lib/catalog/regions";
  *
  *   free text ──▶ provider.extract() ──▶ SourcingBrief ──▶ supplier matching (code, real DB rows)
  */
+export const INTENTS = ["sourcing", "unclear", "off_topic", "prohibited"] as const;
+export type Intent = (typeof INTENTS)[number];
+
 export const sourcingBriefSchema = z.object({
+  intent: z.enum(INTENTS).describe("sourcing: there is a product to source. unclear: cannot be understood. off_topic: not about sourcing. prohibited: asks for illegal goods."),
+  ignoredText: z.string().nullable().describe("Parts of the message that are not about the sourcing request and were left out, quoted briefly, or null."),
+  extraProducts: z.array(z.string()).describe("Other distinct products asked for besides productName. Empty if only one."),
   title: z.string().describe("Short RFQ title, max 120 characters, in the buyer's language."),
   productName: z.string().describe("The product being sourced, e.g. 'Organic coconut sugar'."),
   category: z.enum(CATEGORY_SLUGS).describe("Closest platform category."),
@@ -46,7 +52,7 @@ export type ExtractResult = {
 };
 
 export const MAX_AGENT_INPUT = 1200;
-export const MIN_AGENT_INPUT = 15;
+export const MIN_AGENT_INPUT = 3;
 
 /** Clamp whatever a provider returned to the limits the RFQ form enforces. */
 export function normaliseBrief(b: SourcingBrief, today: Date): SourcingBrief {
@@ -56,6 +62,8 @@ export function normaliseBrief(b: SourcingBrief, today: Date): SourcingBrief {
   if (deliveryDate && new Date(`${deliveryDate}T23:59:59Z`) < today) deliveryDate = null;
   return {
     ...b,
+    ignoredText: clipOrNull(b.ignoredText, 200),
+    extraProducts: b.extraProducts.map((p) => clip(p, 80)).filter(Boolean).slice(0, 4),
     title: clip(b.title || b.productName, 140),
     productName: clip(b.productName, 120),
     specifications: clip(b.specifications, 3000),

@@ -5,16 +5,16 @@ import { AgentPreview } from "@/components/landing/agent-preview";
 import { ArchipelagoMap } from "@/components/landing/archipelago-map";
 import { CategoryGrid } from "@/components/landing/category-grid";
 import { HeroSearch } from "@/components/landing/hero-search";
+import { FeaturedSuppliersCarousel } from "@/components/landing/featured-suppliers-carousel";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { ProcessSteps } from "@/components/landing/process-steps";
-import { EvidenceLegend } from "@/components/suppliers/evidence-badge";
-import { SupplierCard } from "@/components/suppliers/supplier-card";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/i18n/navigation";
+import { getSessionUser } from "@/lib/auth/session";
 import { categoryName } from "@/lib/catalog/categories";
 import { CTA_PHOTO } from "@/lib/catalog/photos";
-import { getCategoriesWithCounts, getFeaturedSuppliers, getPlatformStats, getProvinceCounts } from "@/lib/services/suppliers";
+import { getCategoriesWithCounts, getFeaturedSuppliers, getPlatformStats, getProvinceCounts, getSavedSupplierIds } from "@/lib/services/suppliers";
 import { formatNumber } from "@/lib/utils/format";
 
 function initialsOf(name: string) {
@@ -40,14 +40,24 @@ function SectionHeading({ eyebrow, title, id, action }: { eyebrow: string; title
 }
 
 export default async function HomePage() {
-  const [t, locale, stats, categories, featured, provinces] = await Promise.all([
+  const [t, locale, stats, categories, featured, provinces, user] = await Promise.all([
     getTranslations("Home"),
     getLocale(),
     getPlatformStats(),
     getCategoriesWithCounts(),
     getFeaturedSuppliers(6),
     getProvinceCounts(),
+    getSessionUser(),
   ]);
+
+  const directoryHref = (path: string) =>
+    user ? path : `/login?next=${encodeURIComponent(`/${locale}${path}`)}`;
+  const productsHref = (category?: string) =>
+    directoryHref(`/products${category ? `?category=${category}` : ""}`);
+  const suppliersHref = directoryHref("/suppliers");
+  const savedSupplierIds = user?.buyerProfile
+    ? [...(await getSavedSupplierIds(user.buyerProfile.id))]
+    : undefined;
 
   const steps = [
     { icon: MessageSquareText, title: t("p1Title"), text: t("p1Text") },
@@ -90,27 +100,6 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* ── Categories ───────────────────────────────────────── */}
-      <section className="py-16 md:py-24" aria-labelledby="categories-title">
-        <Container>
-          <SectionHeading
-            id="categories-title"
-            eyebrow={t("categoriesEyebrow")}
-            title={t("categoriesTitle")}
-            action={
-              <Link href="/products" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
-                {t("browseAll")} <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            }
-          />
-          <div className="mt-10">
-            <CategoryGrid
-              items={categories.map((c) => ({ slug: c.slug, name: categoryName(c, locale), countLabel: t("categoryCount", { count: c.productCount }) }))}
-            />
-          </div>
-        </Container>
-      </section>
-
       {/* ── How it works ─────────────────────────────────────── */}
       <section id="how-it-works" className="scroll-mt-20 bg-surface py-16 md:py-24" aria-labelledby="how-title">
         <Container>
@@ -122,6 +111,32 @@ export default async function HomePage() {
           </div>
           <div className="mt-14">
             <ProcessSteps steps={steps} />
+          </div>
+        </Container>
+      </section>
+
+      {/* ── Categories ───────────────────────────────────────── */}
+      <section className="py-16 md:py-24" aria-labelledby="categories-title">
+        <Container>
+          <SectionHeading
+            id="categories-title"
+            eyebrow={t("categoriesEyebrow")}
+            title={t("categoriesTitle")}
+            action={
+              <Link href={productsHref()} className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
+                {t("browseAll")} <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            }
+          />
+          <div className="mt-10">
+            <CategoryGrid
+              items={categories.map((c) => ({
+                slug: c.slug,
+                href: productsHref(c.slug),
+                name: categoryName(c, locale),
+                countLabel: t("categoryCount", { count: c.productCount }),
+              }))}
+            />
           </div>
         </Container>
       </section>
@@ -195,14 +210,14 @@ export default async function HomePage() {
       </section>
 
       {/* ── Featured suppliers ───────────────────────────────── */}
-      <section className="bg-surface py-16 md:py-24" aria-labelledby="featured-title">
+      <section className="overflow-x-clip bg-surface py-16 md:py-24" aria-labelledby="featured-title">
         <Container>
           <SectionHeading
             id="featured-title"
             eyebrow={t("featuredText")}
             title={t("featuredTitle")}
             action={
-              <Link href="/suppliers" className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
+              <Link href={suppliersHref} className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
                 {t("allSuppliers")} <ArrowRight className="size-4" aria-hidden />
               </Link>
             }
@@ -210,19 +225,8 @@ export default async function HomePage() {
           {featured.length === 0 ? (
             <p className="mt-8 rounded-2xl border border-dashed border-line-strong p-8 text-center text-muted">{t("featuredEmpty")}</p>
           ) : (
-            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {featured.map((s) => (
-                <SupplierCard key={s.id} supplier={s} />
-              ))}
-            </div>
+            <FeaturedSuppliersCarousel suppliers={featured} savedSupplierIds={savedSupplierIds} />
           )}
-          <div className="mt-12 rounded-3xl border border-line bg-canvas p-6 md:p-8">
-            <h3 className="text-lg font-semibold">{t("evidenceTitle")}</h3>
-            <p className="mt-1 text-sm text-muted">{t("evidenceText")}</p>
-            <div className="mt-5">
-              <EvidenceLegend />
-            </div>
-          </div>
         </Container>
       </section>
 

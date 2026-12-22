@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { loginAs } from "./support/auth";
 
 const LOCALE_COOKIE = "NEXT_LOCALE";
 
@@ -27,8 +28,8 @@ test.describe("internationalization", () => {
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Temukan Indonesia");
     const nav = page.getByRole("banner").getByRole("navigation", { name: "Navigasi utama" });
-    await expect(nav.getByRole("link", { name: "Cari Supplier" })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Jelajahi Produk" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Cari Supplier" })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Jelajahi Produk" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Cari supplier", exact: true })).toBeVisible();
     await expect(languageSwitcher(page).getByRole("button", { name: /Bahasa Indonesia/ })).toHaveAttribute(
       "aria-pressed",
@@ -40,21 +41,23 @@ test.describe("internationalization", () => {
   });
 
   test("keeps Indonesian across navigation", async ({ page }) => {
-    await page.goto("/en");
+    await loginAs(page, "buyer");
     await switchToIndonesian(page);
 
-    const nav = page.getByRole("banner").getByRole("navigation", { name: "Navigasi utama" });
-    await nav.getByRole("link", { name: "Cari Supplier" }).click();
+    // Directory links live in the workspace sidebar, not in the public header.
+    const nav = page.getByRole("navigation", { name: "Ruang kerja" });
+    await nav.getByRole("link", { name: "Cari supplier" }).click();
     await expect(page).toHaveURL(/\/id\/suppliers$/);
     await expect(page.getByRole("heading", { level: 1, name: /Cari supplier/i })).toBeVisible();
 
-    await nav.getByRole("link", { name: "Jelajahi Produk" }).click();
+    await nav.getByRole("link", { name: "Cari Produk" }).click();
     await expect(page).toHaveURL(/\/id\/products$/);
     await expect(page.getByRole("heading", { level: 1, name: /Jelajahi produk/i })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "id");
   });
 
   test("persists the preference across reload and bare path visits", async ({ page, context }) => {
+    await loginAs(page, "buyer");
     await page.goto("/en");
     await switchToIndonesian(page);
 
@@ -74,6 +77,7 @@ test.describe("internationalization", () => {
   });
 
   test("switches back to English and persists it", async ({ page, context }) => {
+    await loginAs(page, "buyer");
     await page.goto("/id/suppliers");
     await expect(page.getByRole("heading", { level: 1, name: /Cari supplier/i })).toBeVisible();
 
@@ -92,6 +96,7 @@ test.describe("internationalization", () => {
   });
 
   test("keeps path, query string, and filters when switching locale", async ({ page }) => {
+    await loginAs(page, "buyer");
     await page.goto("/en/products?category=coconut-natural");
     await expect(page.getByRole("link", { name: "Organic Granulated Coconut Sugar" })).toBeVisible();
 
@@ -105,6 +110,7 @@ test.describe("internationalization", () => {
   });
 
   test("translates discovery filters and catalogue labels to Indonesian", async ({ page }) => {
+    await loginAs(page, "buyer");
     await page.goto("/id/suppliers");
 
     await expect(page.getByRole("heading", { level: 1, name: /Cari supplier/i })).toBeVisible();
@@ -112,10 +118,10 @@ test.describe("internationalization", () => {
     await expect(page.getByText("Provinsi", { exact: true })).toBeVisible();
     await expect(page.getByText("Sertifikasi", { exact: true })).toBeVisible();
     await expect(page.getByText("MOQ maksimum", { exact: true })).toBeVisible();
-    await expect(page.getByText(/Data supplier dan produk bertanda/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Kelapa Sari Organik" })).toBeVisible();
     await expect(page.locator("article").filter({ hasText: "Kelapa Sari Organik" })).toContainText(
-      "Kelapa & Produk Alami",
+      // Directory rows show the supplier's first category only.
+      "Pertanian & Pangan",
     );
 
     await page.goto("/id/products");

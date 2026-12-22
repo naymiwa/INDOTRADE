@@ -248,7 +248,6 @@ export function RfqForm({
                           <span className="block text-[12px] text-muted">{s.province}</span>
                         </span>
                         {s.saved && <Bookmark className="size-4 fill-sun-400 text-sun-500" aria-label={t("saved")} />}
-                        {s.isDemo && <Badge tone="demo">{tc("demo")}</Badge>}
                       </label>
                     </li>
                   );

@@ -16,15 +16,10 @@ test.describe("public smoke", () => {
     await expect(page.getByRole("button", { name: "Find suppliers" })).toBeVisible();
   });
 
-  test("public discovery directories load without auth @smoke @mobile", async ({ page }) => {
-    for (const { path, heading } of [
-      { path: "/en/suppliers", heading: "Discover suppliers" },
-      { path: "/en/products", heading: "Explore products" },
-    ]) {
-      const response = await page.goto(path);
-      expect(response?.ok()).toBe(true);
-      await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
-      await expect(page.getByRole("main")).toBeVisible();
-    }
+  test("public supplier profile loads without auth @smoke @mobile", async ({ page }) => {
+    const response = await page.goto("/en/suppliers/kelapa-sari-organik");
+    expect(response?.ok()).toBe(true);
+    await expect(page.getByRole("heading", { level: 1, name: "Kelapa Sari Organik" })).toBeVisible();
+    await expect(page.getByRole("main")).toBeVisible();
   });
 });

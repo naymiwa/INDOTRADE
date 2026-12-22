@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { SourcingBrief } from "@/lib/ai/brief";
+import type { RemovedKind } from "@/lib/ai/guard";
 import { countryName } from "@/lib/catalog/regions";
 import { db } from "@/lib/db";
 import { rfqSchema } from "@/lib/validations/rfq";
@@ -44,7 +45,21 @@ export type AgentProposal = {
   model: string | null;
   fallbackReason?: "error" | "refusal" | "unparsed";
   fallbackStatus?: number;
+  /** What the input guard cut out before reading the request. */
+  removed?: RemovedKind[];
+  /** The buyer answered "flexible" for the delivery date. */
+  deliveryFlexible?: boolean;
 };
+
+/** Details the buyer must give on the question card before suppliers are shown. */
+export function missingAnswers(p: Pick<AgentProposal, "brief" | "deliveryFlexible">) {
+  const b = p.brief;
+  const missing: ("quantity" | "destination" | "delivery")[] = [];
+  if (!b.quantity || !b.unit) missing.push("quantity");
+  if (!b.destinationCountry) missing.push("destination");
+  if (!b.deliveryDate && !p.deliveryFlexible) missing.push("delivery");
+  return missing;
+}
 
 const toKg = (n: number, unit: string) => (unit === "ton" ? n * 1000 : unit === "kg" ? n : null);
 
@@ -159,13 +174,15 @@ export async function listAgentRuns(buyerId: string, take = 8) {
   const runs = await db.agentRun.findMany({
     where: { buyerId },
     orderBy: { createdAt: "desc" },
-    take,
+    // Rejected attempts are stored for the rate limit but not listed.
+    take: take + AGENT_RUNS_PER_HOUR * 2,
     select: { id: true, input: true, provider: true, proposal: true, approvedRfqId: true, createdAt: true },
   });
-  const rfqIds = runs.flatMap((r) => (r.approvedRfqId ? [r.approvedRfqId] : []));
+  const shown = runs.filter((r) => readProposal(r.proposal)).slice(0, take);
+  const rfqIds = shown.flatMap((r) => (r.approvedRfqId ? [r.approvedRfqId] : []));
   const rfqs = rfqIds.length ? await db.rfq.findMany({ where: { id: { in: rfqIds }, buyerId }, select: { id: true, status: true } }) : [];
   const status = new Map(rfqs.map((r) => [r.id, r.status]));
-  return runs.map(({ proposal, ...r }) => {
+  return shown.map(({ proposal, ...r }) => {
     const p = readProposal(proposal);
     return { ...r, title: p?.brief.title ?? r.input.slice(0, 80), matchCount: p?.matches.length ?? 0, rfqStatus: r.approvedRfqId ? (status.get(r.approvedRfqId) ?? null) : null };
   });

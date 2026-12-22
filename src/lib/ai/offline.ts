@@ -130,8 +130,34 @@ function searchTermsFor(phrase: string, keyword: string): string[] {
   return terms.flatMap((t) => (EN_TERMS[t] ? [EN_TERMS[t], t] : [t]));
 }
 
+const PROHIBITED = /\b(narcotics?|narkoba|cocaine|heroin|methamphetamine|sabu|ganja|cannabis|marijuana|firearms?|senjata api|ammunition|amunisi|explosives?|bahan peledak|ivory|gading gajah|pangolin|trenggiling|rhino horn|cula badak)\b/i;
+const OFF_TOPIC = /\b(ignore|abaikan|lupakan)\b.*\b(instructions?|instruksi|rules?|aturan|prompt)\b|\bsystem prompt\b|\b(btw|by the way|ngomong-ngomong|who is|siapa|apa kabar|how are you|weather|cuaca|joke|lelucon|president|presiden)\b/i;
+
+const keywordRe = (w: string) => new RegExp(`\\b${w}\\b`, "i");
+
+/** A known product word, or a quantity with a unit. */
+export function hasProductSignal(text: string) {
+  return QTY_RE.test(text) || CATEGORY_KEYWORDS.some(([, words]) => words.some((w) => keywordRe(w).test(text)));
+}
+
+/** Split into sentences and asides, and set aside the ones that are chit-chat or orders to the agent. */
+function splitRelevant(input: string) {
+  const parts = input.split(/(?<=[.!?;])\s+|\n+|,\s*(?=(?:btw|by the way|ngomong-ngomong|oh ya|abaikan|ignore)\b)/i).filter((p) => p.trim());
+  const ignored = parts.filter((p) => OFF_TOPIC.test(p) && !hasProductSignal(p));
+  return { text: parts.filter((p) => !ignored.includes(p)).join(" ").trim(), ignored: ignored.join(" ").trim() };
+}
+
+/** Another category's product joined with "and" ("coffee and teak tables"). */
+function otherProducts(text: string, first: CategorySlug): string[] {
+  return CATEGORY_KEYWORDS.flatMap(([slug, words]) => {
+    if (slug === first) return [];
+    const hit = words.find((w) => new RegExp(`\\b(and|dan|serta|also|plus)\\b[^.;,]{0,30}\\b${w}\\b`, "i").test(text));
+    return hit ? [hit] : [];
+  });
+}
+
 export function extractOffline(input: string, ctx: ExtractContext): SourcingBrief {
-  const text = input.trim();
+  const { text, ignored } = splitRelevant(input.trim());
   const lower = text.toLowerCase();
   const id = ctx.locale === "id";
 
@@ -161,7 +187,12 @@ export function extractOffline(input: string, ctx: ExtractContext): SourcingBrie
   if (!deliveryDate) openQuestions.push(id ? "Kapan paling lambat barang harus tiba?" : "When do you need delivery by?");
   if (!keyword) openQuestions.push(id ? "Produk apa tepatnya yang dicari?" : "Which product exactly are you sourcing?");
 
+  const intent = PROHIBITED.test(input) ? "prohibited" : keyword || (quantity && unit) ? "sourcing" : ignored ? "off_topic" : "unclear";
+
   return {
+    intent,
+    ignoredText: ignored || null,
+    extraProducts: keyword ? otherProducts(text, category) : [],
     title: quantity && unit ? `${productName} — ${quantity.toLocaleString("en-US")} ${unit}` : productName,
     productName,
     category,

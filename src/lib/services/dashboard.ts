@@ -1,7 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { missingInformation } from "./evidence";
-import { getFeaturedSuppliers } from "./suppliers";
 
 const ACTIVE_RFQ = ["OPEN", "RESPONSES_RECEIVED", "UNDER_REVIEW"] as const;
 
@@ -12,7 +11,7 @@ export type ActivityItem =
   | { kind: "message"; at: Date; conversationId: string; party: string };
 
 export async function getBuyerDashboard(buyerId: string) {
-  const [recentRfqs, activeRfqs, quotesToReview, savedCount, saved, quotes, submitted, messages] = await Promise.all([
+  const [recentRfqs, activeRfqs, quotesToReview, savedCount, quotes, submitted, messages] = await Promise.all([
     db.rfq.findMany({
       where: { buyerId },
       orderBy: { updatedAt: "desc" },
@@ -31,12 +30,6 @@ export async function getBuyerDashboard(buyerId: string) {
     db.rfq.count({ where: { buyerId, status: { in: [...ACTIVE_RFQ] } } }),
     db.quotation.count({ where: { status: "SUBMITTED", rfq: { buyerId, status: { in: [...ACTIVE_RFQ] } } } }),
     db.savedSupplier.count({ where: { buyerId } }),
-    db.savedSupplier.findMany({
-      where: { buyerId },
-      orderBy: { createdAt: "desc" },
-      take: 5,
-      select: { supplier: { select: { id: true, slug: true, companyName: true, province: true, logoFileId: true, isDemo: true } } },
-    }),
     db.quotation.findMany({
       where: { rfq: { buyerId } },
       orderBy: { createdAt: "desc" },
@@ -68,35 +61,8 @@ export async function getBuyerDashboard(buyerId: string) {
   return {
     recentRfqs,
     stats: { activeRfqs, quotesToReview, savedCount },
-    saved: saved.map((s) => s.supplier),
     activity,
-    recommended: await getRecommendedSuppliers(buyerId, saved.map((s) => s.supplier.id)),
   };
-}
-
-/**
- * Deterministic recommendation: published suppliers in the categories the
- * buyer already sources (RFQs + saved suppliers), excluding saved ones.
- */
-async function getRecommendedSuppliers(buyerId: string, savedIds: string[]) {
-  const [rfqCats, savedCats] = await Promise.all([
-    db.rfq.findMany({ where: { buyerId }, select: { categoryId: true }, distinct: ["categoryId"] }),
-    db.category.findMany({ where: { suppliers: { some: { savedBy: { some: { buyerId } } } } }, select: { id: true } }),
-  ]);
-  const categoryIds = [...new Set([...rfqCats.map((r) => r.categoryId), ...savedCats.map((c) => c.id)])];
-
-  if (categoryIds.length === 0) {
-    const featured = await getFeaturedSuppliers(4);
-    return { basedOnHistory: false, items: featured.map((f) => ({ id: f.id, slug: f.slug, companyName: f.companyName, province: f.province, logoFileId: f.logoFileId, isDemo: f.isDemo })) };
-  }
-
-  const items = await db.supplierProfile.findMany({
-    where: { status: "PUBLISHED", id: { notIn: savedIds }, categories: { some: { id: { in: categoryIds } } } },
-    take: 4,
-    orderBy: { companyName: "asc" },
-    select: { id: true, slug: true, companyName: true, province: true, logoFileId: true, isDemo: true },
-  });
-  return { basedOnHistory: true, items };
 }
 
 export async function getSupplierDashboard(supplierId: string) {

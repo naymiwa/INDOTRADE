@@ -7,9 +7,17 @@ import { useLabel } from "@/lib/i18n/labels";
 import type { SupplierCard as SupplierCardData } from "@/lib/services/suppliers";
 import { formatNumber } from "@/lib/utils/format";
 import { EvidenceBadge } from "./evidence-badge";
+import { SaveSupplierButton } from "./save-supplier-button";
 import { SupplierAvatar } from "./supplier-avatar";
 
-export function SupplierCard({ supplier }: { supplier: SupplierCardData }) {
+/** Rich supplier card used on featured/landing and saved-supplier views. */
+export function SupplierCard({
+  supplier,
+  save,
+}: {
+  supplier: SupplierCardData;
+  save?: { saved?: boolean };
+}) {
   const t = useTranslations("Suppliers");
   const tc = useTranslations("Common");
   const unit = useLabel("Units");
@@ -26,10 +34,13 @@ export function SupplierCard({ supplier }: { supplier: SupplierCardData }) {
             logoFileId={supplier.logoFileId}
             className="size-12 rounded-2xl text-base"
           />
-          {supplier.isDemo && (
-            <Badge tone="demo" title={tc("demoProfile")}>
-              {tc("demo")}
-            </Badge>
+          {save && (
+            <SaveSupplierButton
+              supplierId={supplier.id}
+              initialSaved={save.saved ?? false}
+              size="sm"
+              className="relative z-10 w-auto"
+            />
           )}
         </header>
         <div className="mt-3 min-w-0">
@@ -88,10 +99,10 @@ export function SupplierCard({ supplier }: { supplier: SupplierCardData }) {
           </div>
         </dl>
 
-        {/* Certifications on the left, the call to action on the same row at the bottom. */}
-        <footer className="relative mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pt-3">
-          {supplier.certifications.length > 0 ? (
-            <ul className="flex flex-col gap-1.5" aria-label={t("documents")}>
+        {/* Certifications in one row, with the call to action full width below. */}
+        <footer className="relative mt-auto flex flex-col gap-3 pt-3">
+          {supplier.certifications.length > 0 && (
+            <ul className="flex flex-wrap items-center gap-x-2 gap-y-1" aria-label={t("documents")}>
               {supplier.certifications.slice(0, 2).map((c) => (
                 <li key={c.key} className="flex items-center gap-1 whitespace-nowrap text-xs text-bark-700">
                   <span className="font-medium">{cert(c.key)}</span>
@@ -99,10 +110,8 @@ export function SupplierCard({ supplier }: { supplier: SupplierCardData }) {
                 </li>
               ))}
             </ul>
-          ) : (
-            <span />
           )}
-          <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-sage-100 px-3 py-1.5 text-sm font-semibold text-sage-800 transition-colors group-hover:bg-sage-600 group-hover:text-white">
+          <span className="inline-flex w-full items-center justify-center gap-1 rounded-full bg-sage-100 px-3 py-1.5 text-sm font-semibold text-sage-800 transition-colors group-hover:bg-sage-600 group-hover:text-white">
             {tc("viewProfile")}
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </span>
