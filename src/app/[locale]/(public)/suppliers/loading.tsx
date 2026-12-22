@@ -10,9 +10,9 @@ export default function Loading() {
         <Skeleton className="hidden h-[520px] lg:block" />
         <div>
           <Skeleton className="h-11 w-full" />
-          <div className="mt-9 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-9 overflow-hidden rounded-xl border border-line bg-surface">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-72" />
+              <Skeleton key={i} className="h-[65px] rounded-none border-b border-line last:border-0" />
             ))}
           </div>
         </div>

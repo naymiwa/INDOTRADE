@@ -9,6 +9,7 @@ import { formatNumber } from "@/lib/utils/format";
 import { EvidenceBadge } from "./evidence-badge";
 import { SupplierAvatar } from "./supplier-avatar";
 
+/** Rich supplier card used on featured/landing and saved-supplier views. */
 export function SupplierCard({ supplier }: { supplier: SupplierCardData }) {
   const t = useTranslations("Suppliers");
   const tc = useTranslations("Common");
