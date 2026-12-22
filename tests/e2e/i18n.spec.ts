@@ -28,7 +28,7 @@ test.describe("internationalization", () => {
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Temukan Indonesia");
     const nav = page.getByRole("banner").getByRole("navigation", { name: "Navigasi utama" });
-    await expect(nav.getByRole("link", { name: "Cari Supplier" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Cari Supplier" })).toHaveCount(0);
     await expect(nav.getByRole("link", { name: "Jelajahi Produk" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Cari supplier", exact: true })).toBeVisible();
     await expect(languageSwitcher(page).getByRole("button", { name: /Bahasa Indonesia/ })).toHaveAttribute(
@@ -57,6 +57,7 @@ test.describe("internationalization", () => {
   });
 
   test("persists the preference across reload and bare path visits", async ({ page, context }) => {
+    await loginAs(page, "buyer");
     await page.goto("/en");
     await switchToIndonesian(page);
 
@@ -76,6 +77,7 @@ test.describe("internationalization", () => {
   });
 
   test("switches back to English and persists it", async ({ page, context }) => {
+    await loginAs(page, "buyer");
     await page.goto("/id/suppliers");
     await expect(page.getByRole("heading", { level: 1, name: /Cari supplier/i })).toBeVisible();
 
@@ -108,6 +110,7 @@ test.describe("internationalization", () => {
   });
 
   test("translates discovery filters and catalogue labels to Indonesian", async ({ page }) => {
+    await loginAs(page, "buyer");
     await page.goto("/id/suppliers");
 
     await expect(page.getByRole("heading", { level: 1, name: /Cari supplier/i })).toBeVisible();
@@ -120,7 +123,6 @@ test.describe("internationalization", () => {
       "Kelapa & Produk Alami",
     );
 
-    await loginAs(page, "buyer");
     await page.goto("/id/products");
     await expect(page.getByRole("heading", { level: 1, name: /Jelajahi produk/i })).toBeVisible();
     await expect(page.locator("#f-category option[value='coconut-natural']")).toContainText(

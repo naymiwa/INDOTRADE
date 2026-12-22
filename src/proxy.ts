@@ -26,7 +26,12 @@ export default function proxy(request: NextRequest) {
   }
 
   const section = rest[0];
-  if ((section === "buyer" || section === "supplier" || section === "products") && !request.cookies.has(SESSION_COOKIE)) {
+  const protectedRoute =
+    section === "buyer" ||
+    section === "supplier" ||
+    section === "products" ||
+    (section === "suppliers" && rest.length === 1);
+  if (protectedRoute && !request.cookies.has(SESSION_COOKIE)) {
     const url = request.nextUrl.clone();
     url.pathname = `/${first}/login`;
     url.search = `?next=${encodeURIComponent(pathname + search)}`;

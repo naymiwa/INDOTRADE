@@ -16,10 +16,10 @@ test.describe("public smoke", () => {
     await expect(page.getByRole("button", { name: "Find suppliers" })).toBeVisible();
   });
 
-  test("public supplier directory loads without auth @smoke @mobile", async ({ page }) => {
-    const response = await page.goto("/en/suppliers");
+  test("public supplier profile loads without auth @smoke @mobile", async ({ page }) => {
+    const response = await page.goto("/en/suppliers/kelapa-sari-organik");
     expect(response?.ok()).toBe(true);
-    await expect(page.getByRole("heading", { level: 1, name: "Discover suppliers" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Kelapa Sari Organik" })).toBeVisible();
     await expect(page.getByRole("main")).toBeVisible();
   });
 });
