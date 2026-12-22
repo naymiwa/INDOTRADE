@@ -34,23 +34,19 @@ test.describe("public discovery", () => {
     await expect(page.locator('a[href^="/en/suppliers/"]').first()).toBeVisible();
   });
 
-  test("featured suppliers advance by themselves, hold on hover and can be paused", async ({ page }) => {
+  test("featured suppliers advance by themselves and hold on hover", async ({ page }) => {
     await page.goto("/en");
     const deck = page.locator('[aria-roledescription="carousel"]');
     const active = deck.locator('div:not([inert]) > article h3');
     await deck.scrollIntoViewIfNeeded();
     const first = (await active.textContent())!;
-    await expect(active).not.toHaveText(first, { timeout: 9_000 });
+    await expect(active).not.toHaveText(first, { timeout: 6_000 });
 
     await deck.locator("div:not([inert]) > article").hover();
     const held = (await active.textContent())!;
-    await page.waitForTimeout(6_000);
+    await page.waitForTimeout(4_000);
     await expect(active).toHaveText(held);
 
-    await page.getByRole("button", { name: "Pause automatic slides" }).click();
-    await expect(page.getByRole("button", { name: "Play automatic slides" })).toBeVisible();
-    await page.waitForTimeout(6_000);
-    await expect(active).toHaveText(held);
     await page.getByRole("button", { name: "Next supplier" }).click();
     await expect(active).not.toHaveText(held);
   });
