@@ -14,7 +14,7 @@ import { requireUser } from "@/lib/auth/guards";
 import { categoryName } from "@/lib/catalog/categories";
 import { CERTIFICATIONS, UNITS } from "@/lib/catalog/options";
 import { getLabel } from "@/lib/i18n/server-labels";
-import { getCategoriesWithCounts, getSupplierFilterOptions, searchSuppliers } from "@/lib/services/suppliers";
+import { getCategoriesWithCounts, getSavedSupplierIds, getSupplierFilterOptions, searchSuppliers } from "@/lib/services/suppliers";
 import { parseSearch, supplierSearchSchema, toQuery } from "@/lib/validations/search";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SuppliersPage({ searchParams }: PageProps<"/[locale]/suppliers">) {
-  await requireUser();
+  const user = await requireUser();
   const filters = parseSearch(supplierSearchSchema, await searchParams);
   const [t, td, tc, locale, cert, unit] = await Promise.all([
     getTranslations("Suppliers"),
@@ -41,6 +41,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/[local
 
   const activeCount = Object.entries(filters).filter(([k, v]) => !["q", "page", "sort"].includes(k) && v !== undefined).length;
   const units = UNITS.map((u) => ({ value: u, label: unit(u) }));
+  const savedIds = user.buyerProfile ? await getSavedSupplierIds(user.buyerProfile.id) : new Set<string>();
 
   return (
     <>
@@ -155,7 +156,10 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/[local
               <ul className="divide-y divide-line">
                 {result.items.map((s) => (
                   <li key={s.id}>
-                    <SupplierRow supplier={s} />
+                    <SupplierRow
+                      supplier={s}
+                      save={user.role === "BUYER" ? { saved: savedIds.has(s.id), iconOnly: true } : undefined}
+                    />
                   </li>
                 ))}
               </ul>

@@ -12,11 +12,14 @@ export function SaveSupplierButton({
   supplierId,
   initialSaved,
   size,
+  iconOnly = false,
   className,
 }: {
   supplierId: string;
   initialSaved: boolean;
   size?: "sm" | "md";
+  /** Renders a square icon-only button (label stays available as aria-label/title). */
+  iconOnly?: boolean;
   className?: string;
 }) {
   const t = useTranslations("SupplierProfile");
@@ -38,6 +41,8 @@ export function SaveSupplierButton({
     });
   }
 
+  const label = saved ? t("saved") : t("save");
+
   return (
     <Button
       type="button"
@@ -46,10 +51,20 @@ export function SaveSupplierButton({
       onClick={onClick}
       disabled={pending}
       aria-pressed={saved}
-      className={cn("w-full", className)}
+      aria-label={iconOnly ? label : undefined}
+      title={iconOnly ? label : undefined}
+      className={cn(
+        "w-full",
+        // Saved state gets a clearly distinct sage fill; unsaved stays neutral outline.
+        saved
+          ? "border-sage-300 bg-sage-100 text-sage-700 hover:bg-sage-200 hover:text-sage-700"
+          : "[&>svg]:text-muted",
+        iconOnly && (size === "sm" ? "w-8 px-0" : "w-10 px-0"),
+        className,
+      )}
     >
-      {saved ? <BookmarkCheck className="text-sage-700" aria-hidden /> : <Bookmark aria-hidden />}
-      {saved ? t("saved") : t("save")}
+      {saved ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
+      {!iconOnly && label}
     </Button>
   );
 }

@@ -14,11 +14,14 @@ import { cn } from "@/lib/utils/cn";
  */
 export function FeaturedSuppliersCarousel({
   suppliers,
+  savedSupplierIds,
 }: {
   suppliers: SupplierCardData[];
+  savedSupplierIds?: string[];
 }) {
   const t = useTranslations("Home");
   const [index, setIndex] = useState(0);
+  const savedIds = new Set(savedSupplierIds ?? []);
 
   if (suppliers.length === 0) return null;
 
@@ -73,7 +76,14 @@ export function FeaturedSuppliersCarousel({
                 aria-hidden={isActive ? undefined : true}
                 inert={isActive ? undefined : true}
               >
-                <SupplierCard supplier={supplier} />
+                <SupplierCard
+                  supplier={supplier}
+                  save={
+                    savedSupplierIds
+                      ? { saved: savedIds.has(supplier.id) }
+                      : undefined
+                  }
+                />
               </div>
             );
           })}

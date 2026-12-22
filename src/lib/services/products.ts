@@ -3,7 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { toNumber } from "./format";
 
-export const PRODUCT_PAGE_SIZE = 12;
+export const PRODUCT_PAGE_SIZE = 10;
 
 export type ProductFilters = {
   q?: string;

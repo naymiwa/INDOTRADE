@@ -7,10 +7,17 @@ import { useLabel } from "@/lib/i18n/labels";
 import type { SupplierCard as SupplierCardData } from "@/lib/services/suppliers";
 import { formatNumber } from "@/lib/utils/format";
 import { EvidenceBadge } from "./evidence-badge";
+import { SaveSupplierButton } from "./save-supplier-button";
 import { SupplierAvatar } from "./supplier-avatar";
 
 /** Rich supplier card used on featured/landing and saved-supplier views. */
-export function SupplierCard({ supplier }: { supplier: SupplierCardData }) {
+export function SupplierCard({
+  supplier,
+  save,
+}: {
+  supplier: SupplierCardData;
+  save?: { saved?: boolean };
+}) {
   const t = useTranslations("Suppliers");
   const tc = useTranslations("Common");
   const unit = useLabel("Units");
@@ -27,6 +34,14 @@ export function SupplierCard({ supplier }: { supplier: SupplierCardData }) {
             logoFileId={supplier.logoFileId}
             className="size-12 rounded-2xl text-base"
           />
+          {save && (
+            <SaveSupplierButton
+              supplierId={supplier.id}
+              initialSaved={save.saved ?? false}
+              size="sm"
+              className="relative z-10 w-auto"
+            />
+          )}
         </header>
         <div className="mt-3 min-w-0">
           <h3 className="text-[17px] font-semibold leading-snug text-ink">

@@ -561,8 +561,6 @@
     "noRfqs": "Anda belum membuat RFQ.",
     "noRfqsText": "Jelaskan kebutuhan Anda sekali dan kirim ke supplier yang tepat.",
     "quotesCount": "{count, plural, =0 {Belum ada penawaran} other {# penawaran}}",
-    "savedSuppliers": "Supplier tersimpan",
-    "noSaved": "Simpan supplier dari profilnya untuk membuat daftar pendek di sini.",
     "recommended": "Supplier untuk dijelajahi",
     "recommendedNote": "Dipilih dari kategori di RFQ dan supplier tersimpan Anda.",
     "recommendedNoteNew": "Profil dari berbagai wilayah untuk memulai.",

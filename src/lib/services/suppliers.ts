@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { certificationEvidence, missingInformation, profileEvidenceLevel } from "./evidence";
 import { toNumber } from "./format";
 
-export const PAGE_SIZE = 12;
+export const PAGE_SIZE = 10;
 
 export type SupplierFilters = {
   q?: string;
@@ -335,4 +335,13 @@ export async function getSavedSuppliers(buyerId: string) {
     select: { createdAt: true, supplier: { select: cardSelect } },
   });
   return rows.map((r) => ({ savedAt: r.createdAt, card: toCard(r.supplier) }));
+}
+
+/** IDs of the suppliers a buyer has saved, for list-row save state. */
+export async function getSavedSupplierIds(buyerId: string) {
+  const rows = await db.savedSupplier.findMany({
+    where: { buyerId },
+    select: { supplierId: true },
+  });
+  return new Set(rows.map((r) => r.supplierId));
 }
