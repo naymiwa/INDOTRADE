@@ -1,6 +1,7 @@
-import { ArrowRight, Bookmark, FileText, Plus, Search, Send, Store } from "lucide-react";
+import { ArrowRight, Bookmark, FileText, Plus, Send, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AgentComposer } from "@/components/agent/agent-composer";
 import { ActivityList } from "@/components/dashboard/activity-list";
 import { RfqStatusBadge } from "@/components/dashboard/status-badges";
 import { Panel, PanelEmpty, StatCard } from "@/components/dashboard/widgets";
@@ -54,27 +55,8 @@ export default async function BuyerDashboardPage() {
         </div>
       </div>
 
-      {/* Sourcing search */}
-      <form action={`/${locale}/suppliers`} method="get" role="search" className="rounded-2xl border border-line bg-[linear-gradient(120deg,#F5F8EC,#FFF3D9)] p-5 md:p-6">
-        <label htmlFor="dash-q" className="text-[15px] font-semibold">
-          {t("searchTitle")}
-        </label>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-            <input
-              id="dash-q"
-              name="q"
-              type="search"
-              placeholder={(await getTranslations("Home"))("searchPlaceholder")}
-              className="h-11 w-full rounded-[10px] border border-line-strong bg-surface pl-9 pr-3 text-sm focus-visible:border-bark-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400/70"
-            />
-          </div>
-          <Button type="submit" variant="dark" size="lg" className="h-11">
-            {t("browseSuppliers")}
-          </Button>
-        </div>
-      </form>
+      {/* Sourcing agent composer */}
+      <AgentComposer />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard icon={Send} label={t("statOpenRfqs")} value={data.stats.activeRfqs} href="/buyer/rfqs" />
@@ -145,8 +127,8 @@ export default async function BuyerDashboardPage() {
             <PanelEmpty
               action={
                 <Button asChild size="sm" variant="outline">
-                  <Link href="/suppliers">
-                    <Store aria-hidden /> {t("browseSuppliers")}
+                  <Link href="/buyer/agent">
+                    <Sparkles aria-hidden /> {t("openAgent")}
                   </Link>
                 </Button>
               }
