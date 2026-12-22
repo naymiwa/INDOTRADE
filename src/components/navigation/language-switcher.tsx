@@ -3,7 +3,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useParams, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
-import { saveLanguagePreference } from "@/actions/preferences";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { locales, type AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils/cn";
@@ -20,8 +19,14 @@ export function LanguageSwitcher({ tone = "light", className }: { tone?: "light"
 
   function switchTo(locale: AppLocale) {
     if (locale === current) return;
-    startTransition(async () => {
-      await saveLanguagePreference(locale);
+    // Remember the choice for signed-in users in the background; the page change never waits for it.
+    void fetch("/api/preferences/language", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ locale }),
+      keepalive: true,
+    }).catch(() => {});
+    startTransition(() => {
       router.replace(
         // @ts-expect-error -- params always match the current pathname
         { pathname, params, query: Object.fromEntries(search.entries()) },
