@@ -93,18 +93,20 @@ export default async function SupplierPage({ params }: Props) {
 
   return (
     <div>
-      {/* Hero scrolls away; the section nav + primary CTA stay pinned right under the header. */}
-      <div>
+      {/* Hero scrolls away: a white band flush with the header, matching the sticky bar below. */}
+      <div className="-mx-4 -mt-8 bg-surface px-4 pb-6 pt-3 sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-10 lg:px-10">
         <Link
           href="/suppliers"
           className="-ml-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-bark-700 transition-colors hover:bg-surface-2 hover:text-ink"
         >
           <ArrowLeft className="size-4" aria-hidden /> {tc("back")}
         </Link>
-        <Breadcrumbs
-          label={tc("breadcrumb")}
-          items={[{ label: tc("home"), href: "/" }, { label: tn("discoverSuppliers"), href: "/suppliers" }, { label: profile.companyName }]}
-        />
+        <div className="mt-2">
+          <Breadcrumbs
+            label={tc("breadcrumb")}
+            items={[{ label: tc("home"), href: "/" }, { label: tn("discoverSuppliers"), href: "/suppliers" }, { label: profile.companyName }]}
+          />
+        </div>
         {/* Cover: the supplier's first product photo, else the category photo. */}
         <div className="relative mt-6 h-40 overflow-hidden rounded-3xl bg-surface-2 md:h-56">
           <img
