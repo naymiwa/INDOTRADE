@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- cover photos come from our own /api/files route or /public */
-import { ExternalLink, MapPin, MessageSquare, Pencil, Send } from "lucide-react";
+import { ArrowLeft, ExternalLink, MapPin, MessageSquare, Pencil, Send } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -95,6 +95,12 @@ export default async function SupplierPage({ params }: Props) {
     <div>
       {/* Hero scrolls away; the section nav + primary CTA stay pinned right under the header. */}
       <div>
+        <Link
+          href="/suppliers"
+          className="-ml-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-bark-700 transition-colors hover:bg-surface-2 hover:text-ink"
+        >
+          <ArrowLeft className="size-4" aria-hidden /> {tc("back")}
+        </Link>
         <Breadcrumbs
           label={tc("breadcrumb")}
           items={[{ label: tc("home"), href: "/" }, { label: tn("discoverSuppliers"), href: "/suppliers" }, { label: profile.companyName }]}
