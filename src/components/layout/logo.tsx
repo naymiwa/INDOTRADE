@@ -36,7 +36,7 @@ export function Logo({ className, inverted = false }: { className?: string; inve
   return (
     <Link href="/" className={cn("inline-flex items-center gap-2.5 rounded-md", className)} aria-label="NusaSource home">
       <LogoMark inverted={inverted} className="size-10 shrink-0" />
-      <span className={cn("text-[17px] font-bold tracking-[0.08em]", inverted ? "text-white" : "text-ink")}>
+      <span className={cn("text-[17px] font-bold tracking-normal", inverted ? "text-white" : "text-ink")}>
         NusaSource
       </span>
     </Link>

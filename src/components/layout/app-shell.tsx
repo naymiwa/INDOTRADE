@@ -45,7 +45,8 @@ export async function AppShell({
       <aside className="hidden w-64 shrink-0 border-r border-line bg-surface lg:block">
         <div className="sticky top-0 flex h-screen flex-col px-4 py-5">
           <Logo className="px-2" />
-          <div className="mb-2 mt-4 border-t border-line" />
+          {/* Sits exactly at the workspace header's bottom border (h-16). */}
+          <div className="mb-3 mt-3 border-t border-line" />
           <nav aria-label={t("workspace")} className="flex-1">
             <AppSidebarNav items={items} badges={badges} />
           </nav>
