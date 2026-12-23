@@ -93,8 +93,8 @@ export default async function SupplierPage({ params }: Props) {
 
   return (
     <div>
-      {/* Hero scrolls away: a white band flush with the header, matching the sticky bar below. */}
-      <div className="-mx-4 -mt-8 bg-surface px-4 pb-6 pt-3 sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-10 lg:px-10">
+      {/* Hero scrolls away: a rounded white card with canvas gap below the shell header. */}
+      <div className="-mx-4 rounded-t-3xl bg-surface px-4 pb-6 pt-3 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
         <Link
           href="/suppliers"
           className="-ml-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-bark-700 transition-colors hover:bg-surface-2 hover:text-ink"
