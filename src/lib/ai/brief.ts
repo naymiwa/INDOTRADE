@@ -56,15 +56,18 @@ export const MIN_AGENT_INPUT = 3;
 
 /** Clamp whatever a provider returned to the limits the RFQ form enforces. */
 export function normaliseBrief(b: SourcingBrief, today: Date): SourcingBrief {
-  const clip = (s: string, n: number) => s.trim().slice(0, n);
-  const clipOrNull = (s: string | null, n: number) => (s && s.trim() ? clip(s, n) : null);
+  // Models sometimes write "null" or "N/A" as text instead of leaving a field empty.
+  const clip = (s: string, n: number) => (/^\s*(null|undefined|none|n\/a)\s*$/i.test(s) ? "" : s.trim().slice(0, n));
+  const clipOrNull = (s: string | null, n: number) => (s && clip(s, n)) || null;
+  const ignoredText = clipOrNull(b.ignoredText, 200);
   let deliveryDate = b.deliveryDate && /^\d{4}-\d{2}-\d{2}$/.test(b.deliveryDate) ? b.deliveryDate : null;
   if (deliveryDate && new Date(`${deliveryDate}T23:59:59Z`) < today) deliveryDate = null;
   return {
     ...b,
-    ignoredText: clipOrNull(b.ignoredText, 200),
+    // Leftover punctuation from removed code is not worth showing.
+    ignoredText: ignoredText && /\p{L}/u.test(ignoredText) ? ignoredText : null,
     extraProducts: b.extraProducts.map((p) => clip(p, 80)).filter(Boolean).slice(0, 4),
-    title: clip(b.title || b.productName, 140),
+    title: clip(b.title, 140) || clip(b.productName, 140),
     productName: clip(b.productName, 120),
     specifications: clip(b.specifications, 3000),
     quantity: b.quantity && b.quantity > 0 && b.quantity < 1e9 ? Math.round(b.quantity) : null,
