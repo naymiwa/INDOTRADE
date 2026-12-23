@@ -10,6 +10,9 @@ All photos are from [Unsplash](https://unsplash.com) and used under the [Unsplas
 |---|---|
 | `public/images/hero/main.jpg` | https://images.unsplash.com/photo-1574943320219-553eb213f72d |
 | `public/images/cta/supplier.jpg` | https://images.unsplash.com/photo-1584184924103-e310d9dc82fc |
+| `public/images/auth/nutmeg.jpg` | https://images.unsplash.com/photo-1640017679257-187c9303c7c2 |
+| `public/images/auth/coconut.jpg` | https://images.unsplash.com/photo-1580984969071-a8da5656c2fb |
+| `public/images/auth/woven-cloth.jpg` | https://images.unsplash.com/photo-1698755839162-b73e142c0284 |
 | `public/images/categories/agriculture-food.jpg` | https://images.unsplash.com/photo-1532336414038-cf19250c5757 |
 | `public/images/categories/coffee-cocoa.jpg` | https://images.unsplash.com/photo-1524350876685-274059332603 |
 | `public/images/categories/coconut-natural.jpg` | https://images.unsplash.com/photo-1580984969071-a8da5656c2fb |

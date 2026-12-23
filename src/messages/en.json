@@ -528,8 +528,7 @@
     "genericError": "Something went wrong. Please try again.",
     "asideTitle": "Source from Indonesia with clear information",
     "asidePoint1": "Compare MOQ, capacity and lead times",
-    "asidePoint2": "See which claims are backed by documents",
-    "asidePoint3": "Send structured RFQs and compare quotations"
+    "asidePoint2": "See which claims are backed by documents"
   },
   "RfqStatus": {
     "DRAFT": "Draft",

@@ -528,8 +528,7 @@
     "genericError": "Terjadi kesalahan. Silakan coba lagi.",
     "asideTitle": "Sourcing dari Indonesia dengan informasi yang jelas",
     "asidePoint1": "Bandingkan MOQ, kapasitas, dan lead time",
-    "asidePoint2": "Lihat klaim mana yang didukung dokumen",
-    "asidePoint3": "Kirim RFQ terstruktur dan bandingkan penawaran"
+    "asidePoint2": "Lihat klaim mana yang didukung dokumen"
   },
   "RfqStatus": {
     "DRAFT": "Draf",
