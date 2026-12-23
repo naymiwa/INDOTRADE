@@ -16,12 +16,12 @@ NusaSource adalah platform B2B yang menghubungkan pembeli internasional dengan s
 | | |
 |---|---|
 | **Nama tim** | _isi nama tim_ |
-| **Institusi** | _isi asal kampus_ |
+| **Institusi** | IPB University & Telkom University |
 
 | Anggota | GitHub |
 |---|---|
-| _isi nama lengkap_ | [@naymiwa](https://github.com/naymiwa) |
-| _isi nama lengkap_ | [@Alifmslm](https://github.com/Alifmslm) |
+| Nayla Aqila Argia | [@naymiwa](https://github.com/naymiwa) |
+| Alif Muslim Abdurrahman | [@Alifmslm](https://github.com/Alifmslm) |
 
 ## Masalah dan solusi
 
