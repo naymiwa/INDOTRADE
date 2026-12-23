@@ -22,7 +22,7 @@ export function AppSidebarNav({ items, onNavigate, badges = {} }: { items: AppNa
     <ul className="space-y-1">
       {groups.map((group, gi) => (
         <li key={group.key}>
-          <p className={cn("px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-subtle", gi === 0 ? "pt-1" : "pt-3")}>
+          <p className={cn("px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-subtle", gi === 0 ? "pt-1" : "pt-3")}>
             {t(`section_${group.key}`)}
           </p>
           <ul className="space-y-1">
@@ -37,7 +37,7 @@ export function AppSidebarNav({ items, onNavigate, badges = {} }: { items: AppNa
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors",
+                      "flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-sm font-medium tracking-wide transition-colors",
                       active ? "bg-bark-800 text-white" : "text-bark-700 hover:bg-surface-2 hover:text-ink",
                     )}
                   >

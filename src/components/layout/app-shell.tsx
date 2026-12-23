@@ -55,16 +55,21 @@ export async function AppShell({
               </Link>
             )}
             {/* Account summary + sign-out live at the bottom, next to the exit links. */}
-            <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
-              <div className="min-w-0">
-                <p className="truncate text-[13px] font-semibold text-ink">{user.company}</p>
-                <p className="text-xs text-muted">{tn(`account_${user.role}`)}</p>
+            <div className="flex items-center gap-2 px-1 pb-1 pt-2">
+              <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl bg-surface-2 px-2.5 py-2">
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-sage-400 text-xs font-bold text-bark-900">
+                  {user.company.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("")}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-semibold text-ink">{user.company}</p>
+                  <p className="text-xs text-muted">{tn(`account_${user.role}`)}</p>
+                </div>
               </div>
               <form action={signOut}>
                 <button
                   type="submit"
                   aria-label={tn("signOut")}
-                  className="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+                  className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink"
                 >
                   <LogOut className="size-4" aria-hidden />
                 </button>
