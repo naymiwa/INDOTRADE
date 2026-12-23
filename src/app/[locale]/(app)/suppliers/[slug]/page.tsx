@@ -193,7 +193,7 @@ export default async function SupplierPage({ params }: Props) {
             {profile.products.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-line-strong bg-surface p-6 text-sm text-muted">{t("noProducts")}</p>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {profile.products.map((p) => (
                   <ProductRow key={p.id} product={p} />
                 ))}
