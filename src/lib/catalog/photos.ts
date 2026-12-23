@@ -6,7 +6,7 @@ import type { CategorySlug } from "./categories";
  * Sources and licences: public/images/CREDITS.md
  */
 export const HERO_PHOTOS = {
-  main: "/images/hero/main.jpg",
+  main: "/images/hero/coffee-farmer.jpg",
 } as const;
 
 export const CTA_PHOTO = "/images/cta/supplier.jpg";
