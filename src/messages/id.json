@@ -54,12 +54,12 @@
     "archive": "Arsipkan",
     "restore": "Kembalikan",
     "justNow": "Baru saja",
-    "quote_received": "{actor} mengirim penawaran untuk {title}",
-    "invite_received": "{actor} mengundang Anda menawar {title}",
-    "invite_declined": "{actor} menolak undangan untuk {title}",
-    "quote_shortlisted": "{actor} memasukkan penawaran Anda untuk {title} ke daftar pendek",
-    "quote_accepted": "{actor} menerima penawaran Anda untuk {title}",
-    "quote_declined": "{actor} menolak penawaran Anda untuk {title}"
+    "quote_received": "<b>{actor}</b> mengirim penawaran untuk <b>{title}</b>",
+    "invite_received": "<b>{actor}</b> mengundang Anda menawar <b>{title}</b>",
+    "invite_declined": "<b>{actor}</b> menolak undangan untuk <b>{title}</b>",
+    "quote_shortlisted": "<b>{actor}</b> memasukkan penawaran Anda untuk <b>{title}</b> ke daftar pendek",
+    "quote_accepted": "<b>{actor}</b> menerima penawaran Anda untuk <b>{title}</b>",
+    "quote_declined": "<b>{actor}</b> menolak penawaran Anda untuk <b>{title}</b>"
   },
   "Nav": {
     "main": "Navigasi utama",
