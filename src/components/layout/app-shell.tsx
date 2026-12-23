@@ -53,12 +53,6 @@ export async function AppShell({
                 <ArrowUpRight className="size-4" aria-hidden />
               </Link>
             )}
-            <Link
-              href="/"
-              className="flex items-center justify-between rounded-lg px-3 py-2 text-bark-700 hover:bg-surface-2"
-            >
-              {t("backToSite")} <ArrowUpRight className="size-4" aria-hidden />
-            </Link>
             {/* Account summary + sign-out live at the bottom, next to the exit links. */}
             <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
               <div className="min-w-0">
@@ -75,6 +69,12 @@ export async function AppShell({
                 </button>
               </form>
             </div>
+            <Link
+              href="/"
+              className="flex items-center justify-between rounded-lg px-3 py-2 text-bark-700 hover:bg-surface-2"
+            >
+              {t("backToSite")} <ArrowUpRight className="size-4" aria-hidden />
+            </Link>
           </div>
         </div>
       </aside>
