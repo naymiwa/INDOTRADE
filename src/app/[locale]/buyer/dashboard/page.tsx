@@ -2,7 +2,6 @@ import { ArrowRight, Bookmark, FileText, Plus, Search, Send, Store } from "lucid
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AgentComposer } from "@/components/agent/agent-composer";
-import { ActivityList } from "@/components/dashboard/activity-list";
 import { RfqStatusBadge } from "@/components/dashboard/status-badges";
 import { Panel, PanelEmpty, StatCard } from "@/components/dashboard/widgets";
 import { SupplierRow } from "@/components/suppliers/supplier-row";
@@ -15,7 +14,7 @@ import { requireBuyer } from "@/lib/auth/guards";
 import { categoryName } from "@/lib/catalog/categories";
 import { countryName } from "@/lib/catalog/regions";
 import { getLabel } from "@/lib/i18n/server-labels";
-import { getBuyerDashboard, type ActivityItem } from "@/lib/services/dashboard";
+import { getBuyerDashboard } from "@/lib/services/dashboard";
 import { getCategoriesWithCounts, getSavedSupplierIds, getSupplierFilterOptions, searchSuppliers } from "@/lib/services/suppliers";
 import { parseSearch, supplierSearchSchema, toQuery } from "@/lib/validations/search";
 import { formatNumber } from "@/lib/utils/format";
@@ -43,14 +42,6 @@ export default async function BuyerDashboardPage({ searchParams }: PageProps<"/[
     getSavedSupplierIds(user.buyerProfile.id),
   ]);
   const exploreQuery = { q: filters.q, category: filters.category, province: filters.province, sort: filters.sort };
-
-  const describe = (i: ActivityItem) =>
-    i.kind === "quote"
-      ? t("act_quote", { supplier: i.party, rfq: i.rfq })
-      : i.kind === "rfq"
-        ? t("act_rfq", { rfq: i.rfq })
-        : t("act_message", { supplier: i.kind === "message" ? i.party : "" });
-  const hrefFor = (i: ActivityItem) => (i.kind === "message" ? `/buyer/messages/${i.conversationId}` : `/buyer/rfqs/${i.rfqId}`);
 
   return (
     <div className="space-y-8">
@@ -80,50 +71,44 @@ export default async function BuyerDashboardPage({ searchParams }: PageProps<"/[
         <StatCard icon={Bookmark} label={t("statSaved")} value={data.stats.savedCount} href="/buyer/saved" tone="clay" />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-        <Panel
-          title={t("recentRfqs")}
-          action={
-            <Link href="/buyer/rfqs" className="text-sm font-medium hover:underline">
-              {tc("viewAll")}
-            </Link>
-          }
-        >
-          {data.recentRfqs.length === 0 ? (
-            <PanelEmpty
-              action={
-                <Button asChild size="sm">
-                  <Link href="/buyer/rfqs/new">{t("newRfq")}</Link>
-                </Button>
-              }
-            >
-              <span className="block font-medium text-ink">{t("noRfqs")}</span>
-              {t("noRfqsText")}
-            </PanelEmpty>
-          ) : (
-            <ul className="-my-2 divide-y divide-line">
-              {data.recentRfqs.map((r) => (
-                <li key={r.id}>
-                  <Link href={`/buyer/rfqs/${r.id}`} className="group flex items-center gap-4 py-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium group-hover:underline">{r.title}</p>
-                      <p className="text-[13px] text-muted">
-                        {formatNumber(r.quantity, locale)} {unit(r.unit)} → {countryName(r.destinationCountry, locale)} · {t("quotesCount", { count: r._count.quotations })}
-                      </p>
-                    </div>
-                    <RfqStatusBadge status={r.status} />
-                    <ArrowRight className="size-4 text-muted" aria-hidden />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-
-        <Panel title={t("activity")}>
-          {data.activity.length === 0 ? <PanelEmpty>{t("noActivity")}</PanelEmpty> : <ActivityList items={data.activity} describe={describe} hrefFor={hrefFor} />}
-        </Panel>
-      </div>
+      <Panel
+        title={t("recentRfqs")}
+        action={
+          <Link href="/buyer/rfqs" className="text-sm font-medium hover:underline">
+            {tc("viewAll")}
+          </Link>
+        }
+      >
+        {data.recentRfqs.length === 0 ? (
+          <PanelEmpty
+            action={
+              <Button asChild size="sm">
+                <Link href="/buyer/rfqs/new">{t("newRfq")}</Link>
+              </Button>
+            }
+          >
+            <span className="block font-medium text-ink">{t("noRfqs")}</span>
+            {t("noRfqsText")}
+          </PanelEmpty>
+        ) : (
+          <ul className="-my-2 divide-y divide-line">
+            {data.recentRfqs.map((r) => (
+              <li key={r.id}>
+                <Link href={`/buyer/rfqs/${r.id}`} className="group flex items-center gap-4 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium group-hover:underline">{r.title}</p>
+                    <p className="text-[13px] text-muted">
+                      {formatNumber(r.quantity, locale)} {unit(r.unit)} → {countryName(r.destinationCountry, locale)} · {t("quotesCount", { count: r._count.quotations })}
+                    </p>
+                  </div>
+                  <RfqStatusBadge status={r.status} />
+                  <ArrowRight className="size-4 text-muted" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
 
       {/* Suppliers to explore — the find-suppliers experience, inline (no side filters). */}
       <section aria-labelledby="explore-heading">

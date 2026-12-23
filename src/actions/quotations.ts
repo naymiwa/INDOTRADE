@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireSupplier } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
+import { createNotifications } from "@/lib/services/notifications";
 import { fieldErrors, formValues, type FormState } from "@/lib/validations/form";
 import { ACTIVE_RFQ_STATUSES, quotationSchema } from "@/lib/validations/rfq";
 
@@ -23,6 +24,20 @@ export async function declineInvite(rfqId: string) {
   const invite = await openInvite(supplierId, rfqId);
   if (!invite || invite.status !== "PENDING") return { ok: false };
   await db.rfqInvite.update({ where: { id: invite.id }, data: { status: "DECLINED", respondedAt: new Date() } });
+  // Let the buyer know this supplier stepped out of the RFQ.
+  const [rfq, supplier] = await Promise.all([
+    db.rfq.findUnique({ where: { id: rfqId }, select: { title: true, buyer: { select: { user: { select: { id: true } } } } } }),
+    db.supplierProfile.findUnique({ where: { id: supplierId }, select: { companyName: true } }),
+  ]);
+  if (rfq) {
+    await createNotifications({
+      recipientIds: [rfq.buyer.user.id],
+      kind: "invite_declined",
+      actorName: supplier?.companyName ?? "",
+      title: rfq.title,
+      href: `/buyer/rfqs/${rfqId}`,
+    });
+  }
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -52,6 +67,20 @@ export async function submitQuotation(_prev: FormState, formData: FormData): Pro
     db.rfqInvite.update({ where: { id: invite.id }, data: { status: "ACCEPTED", respondedAt: new Date() } }),
     db.rfq.updateMany({ where: { id: rfqId, status: "OPEN" }, data: { status: "RESPONSES_RECEIVED" } }),
   ]);
+  // Tell the buyer a quotation landed on their RFQ.
+  const [rfq, supplier] = await Promise.all([
+    db.rfq.findUnique({ where: { id: rfqId }, select: { title: true, buyer: { select: { user: { select: { id: true } } } } } }),
+    db.supplierProfile.findUnique({ where: { id: supplierId }, select: { companyName: true } }),
+  ]);
+  if (rfq) {
+    await createNotifications({
+      recipientIds: [rfq.buyer.user.id],
+      kind: "quote_received",
+      actorName: supplier?.companyName ?? "",
+      title: rfq.title,
+      href: `/buyer/rfqs/${rfqId}`,
+    });
+  }
   revalidatePath("/", "layout");
   return { ok: true, message: existing ? "updated" : "submitted" };
 }

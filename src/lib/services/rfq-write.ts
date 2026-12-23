@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { createNotifications } from "@/lib/services/notifications";
 import type { RfqInput } from "@/lib/validations/rfq";
 
 export type RfqWriteResult = { ok: true; id: string; submitted: boolean } | { ok: false; formError: string; errors?: Record<string, string[]> };
@@ -48,5 +49,24 @@ export async function writeRfq({ buyerId, rfqId, input, agentRunId }: { buyerId:
     if (run) await tx.agentRun.update({ where: { id: run.id }, data: { approvedRfqId: rfq.id } });
     return rfq.id;
   });
+
+  // Submitted RFQs notify every invited supplier (new invites only — re-read
+  // so a resubmitted draft that changed its invite list still matches reality).
+  if (submit && invitees.length) {
+    const [buyer, suppliers] = await Promise.all([
+      db.buyerProfile.findUnique({ where: { id: buyerId }, select: { companyName: true } }),
+      db.supplierProfile.findMany({
+        where: { id: { in: invitees.map((s) => s.id) }, rfqInvites: { some: { rfqId: id } } },
+        select: { user: { select: { id: true } } },
+      }),
+    ]);
+    await createNotifications({
+      recipientIds: suppliers.map((s) => s.user.id),
+      kind: "invite_received",
+      actorName: buyer?.companyName ?? "",
+      title: input.title,
+      href: `/supplier/rfqs/${id}`,
+    });
+  }
   return { ok: true, id, submitted: submit };
 }

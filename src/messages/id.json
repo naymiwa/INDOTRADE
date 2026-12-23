@@ -43,6 +43,24 @@
     "yes": "Ya",
     "no": "Tidak"
   },
+  "Notifications": {
+    "title": "Notifikasi",
+    "markAllRead": "Tandai semua sudah dibaca",
+    "inbox": "Kotak Masuk",
+    "archived": "Diarsipkan",
+    "empty": "Belum ada notifikasi. Aktivitas pada RFQ dan penawaran Anda akan tampil di sini.",
+    "emptyArchived": "Notifikasi yang diarsipkan akan tampil di sini.",
+    "unread": "Belum dibaca",
+    "archive": "Arsipkan",
+    "restore": "Kembalikan",
+    "justNow": "Baru saja",
+    "quote_received": "{actor} mengirim penawaran untuk {title}",
+    "invite_received": "{actor} mengundang Anda menawar {title}",
+    "invite_declined": "{actor} menolak undangan untuk {title}",
+    "quote_shortlisted": "{actor} memasukkan penawaran Anda untuk {title} ke daftar pendek",
+    "quote_accepted": "{actor} menerima penawaran Anda untuk {title}",
+    "quote_declined": "{actor} menolak penawaran Anda untuk {title}"
+  },
   "Nav": {
     "main": "Navigasi utama",
     "skipToContent": "Lewati ke konten utama",

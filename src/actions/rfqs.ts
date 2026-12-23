@@ -5,6 +5,7 @@ import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { requireBuyer } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
+import { createNotifications } from "@/lib/services/notifications";
 import { writeRfq } from "@/lib/services/rfq-write";
 import { fieldErrors, formValues, type FormState } from "@/lib/validations/form";
 import { ACTIVE_RFQ_STATUSES, rfqSchema } from "@/lib/validations/rfq";
@@ -73,16 +74,28 @@ export async function decideQuotation(quotationId: string, decision: "shortlist"
       status: { in: ["SUBMITTED", "SHORTLISTED"] },
       rfq: { buyerId: user.buyerProfile.id, status: { in: [...ACTIVE_RFQ_STATUSES] } },
     },
-    select: { id: true, rfqId: true },
+    select: { id: true, rfqId: true, supplier: { select: { user: { select: { id: true } } } }, rfq: { select: { title: true, buyer: { select: { companyName: true } } } } },
   });
   if (!q) return { ok: false };
 
   if (decision === "accept") {
+    // Which other open quotations this decision auto-declines, for their suppliers.
+    const affected = await db.quotation.findMany({
+      where: { rfqId: q.rfqId, id: { not: q.id }, status: { in: ["SUBMITTED", "SHORTLISTED"] } },
+      select: { supplier: { select: { user: { select: { id: true } } } } },
+    });
     await db.$transaction([
       db.quotation.update({ where: { id: q.id }, data: { status: "ACCEPTED" } }),
       db.quotation.updateMany({ where: { rfqId: q.rfqId, id: { not: q.id }, status: { in: ["SUBMITTED", "SHORTLISTED"] } }, data: { status: "DECLINED" } }),
       db.rfq.update({ where: { id: q.rfqId }, data: { status: "ACCEPTED" } }),
     ]);
+    await createNotifications({
+      recipientIds: affected.map((a) => a.supplier.user.id),
+      kind: "quote_declined",
+      actorName: q.rfq.buyer.companyName,
+      title: q.rfq.title,
+      href: `/supplier/rfqs/${q.rfqId}`,
+    });
   } else if (decision === "shortlist") {
     await db.$transaction([
       db.quotation.update({ where: { id: q.id }, data: { status: "SHORTLISTED" } }),
@@ -91,6 +104,13 @@ export async function decideQuotation(quotationId: string, decision: "shortlist"
   } else {
     await db.quotation.update({ where: { id: q.id }, data: { status: "DECLINED" } });
   }
+  await createNotifications({
+    recipientIds: [q.supplier.user.id],
+    kind: decision === "accept" ? "quote_accepted" : decision === "shortlist" ? "quote_shortlisted" : "quote_declined",
+    actorName: q.rfq.buyer.companyName,
+    title: q.rfq.title,
+    href: `/supplier/rfqs/${q.rfqId}`,
+  });
   revalidatePath("/", "layout");
   return { ok: true };
 }

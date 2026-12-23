@@ -11,7 +11,7 @@ export type ActivityItem =
   | { kind: "message"; at: Date; conversationId: string; party: string };
 
 export async function getBuyerDashboard(buyerId: string) {
-  const [recentRfqs, activeRfqs, quotesToReview, savedCount, quotes, submitted, messages] = await Promise.all([
+  const [recentRfqs, activeRfqs, quotesToReview, savedCount] = await Promise.all([
     db.rfq.findMany({
       where: { buyerId },
       orderBy: { updatedAt: "desc" },
@@ -30,38 +30,11 @@ export async function getBuyerDashboard(buyerId: string) {
     db.rfq.count({ where: { buyerId, status: { in: [...ACTIVE_RFQ] } } }),
     db.quotation.count({ where: { status: "SUBMITTED", rfq: { buyerId, status: { in: [...ACTIVE_RFQ] } } } }),
     db.savedSupplier.count({ where: { buyerId } }),
-    db.quotation.findMany({
-      where: { rfq: { buyerId } },
-      orderBy: { createdAt: "desc" },
-      take: 6,
-      select: { createdAt: true, rfq: { select: { id: true, title: true } }, supplier: { select: { companyName: true } } },
-    }),
-    db.rfq.findMany({
-      where: { buyerId, submittedAt: { not: null } },
-      orderBy: { submittedAt: "desc" },
-      take: 4,
-      select: { id: true, title: true, submittedAt: true },
-    }),
-    db.message.findMany({
-      where: { conversation: { buyerId }, sender: { role: "SUPPLIER" } },
-      orderBy: { createdAt: "desc" },
-      take: 4,
-      select: { createdAt: true, conversationId: true, conversation: { select: { supplier: { select: { companyName: true } } } } },
-    }),
   ]);
-
-  const activity: ActivityItem[] = [
-    ...quotes.map((q) => ({ kind: "quote" as const, at: q.createdAt, rfqId: q.rfq.id, rfq: q.rfq.title, party: q.supplier.companyName })),
-    ...submitted.map((r) => ({ kind: "rfq" as const, at: r.submittedAt!, rfqId: r.id, rfq: r.title })),
-    ...messages.map((m) => ({ kind: "message" as const, at: m.createdAt, conversationId: m.conversationId, party: m.conversation.supplier.companyName })),
-  ]
-    .sort((a, b) => b.at.getTime() - a.at.getTime())
-    .slice(0, 6);
 
   return {
     recentRfqs,
     stats: { activeRfqs, quotesToReview, savedCount },
-    activity,
   };
 }
 
