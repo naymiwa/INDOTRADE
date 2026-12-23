@@ -22,7 +22,7 @@ export function AppSidebarNav({ items, onNavigate, badges = {} }: { items: AppNa
     <ul className="space-y-1">
       {groups.map((group, gi) => (
         <li key={group.key}>
-          <p className={cn("px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-subtle", gi === 0 ? "pt-1" : "pt-3")}>
+          <p className={cn("px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-subtle/70", gi === 0 ? "pt-1" : "pt-3")}>
             {t(`section_${group.key}`)}
           </p>
           <ul className="space-y-1">
