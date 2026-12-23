@@ -134,7 +134,7 @@ export default async function SupplierPage({ params }: Props) {
       </div>
 
       {/* Sticky head: scroll-spy section nav + persistent start-sourcing CTA. */}
-      <div className="sticky top-16 z-20 -mx-4 border-b border-line bg-canvas/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-canvas/85 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+      <div className="sticky top-16 z-20 -mx-4 border-b border-line bg-surface/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-surface/85 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
         <div className="flex h-14 items-center gap-3">
           <SectionNav sections={sections} ariaLabel={t("sections")} />
           {stickyCta && <div className="shrink-0">{stickyCta}</div>}

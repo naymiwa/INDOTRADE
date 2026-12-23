@@ -566,6 +566,10 @@
     "incomingRfqs": "Incoming RFQs",
     "publicProfile": "View public profile",
     "workspace": "Workspace",
+    "section_general": "General",
+    "section_directory": "Directory",
+    "section_catalog": "Catalog",
+    "section_account": "Account",
     "backToSite": "Back to website",
     "reviewQueue": "Document review"
   },
