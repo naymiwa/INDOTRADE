@@ -566,6 +566,10 @@
     "incomingRfqs": "RFQ masuk",
     "publicProfile": "Lihat profil publik",
     "workspace": "Ruang kerja",
+    "section_general": "Umum",
+    "section_directory": "Direktori",
+    "section_catalog": "Katalog",
+    "section_account": "Akun",
     "backToSite": "Kembali ke situs",
     "reviewQueue": "Review dokumen"
   },

@@ -40,7 +40,8 @@ export async function AppShell({
       <aside className="hidden w-64 shrink-0 border-r border-line bg-surface lg:block">
         <div className="sticky top-0 flex h-screen flex-col px-4 py-5">
           <Logo className="px-2" />
-          <nav aria-label={t("workspace")} className="mt-6 flex-1">
+          <div className="mb-2 mt-4 border-t border-line" />
+          <nav aria-label={t("workspace")} className="flex-1">
             <AppSidebarNav items={items} badges={badges} />
           </nav>
           <div className="space-y-1 border-t border-line pt-4 text-sm">
@@ -80,7 +81,7 @@ export async function AppShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-canvas/90 px-4 backdrop-blur sm:px-6 lg:px-10">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur sm:px-6 lg:px-10">
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm"
