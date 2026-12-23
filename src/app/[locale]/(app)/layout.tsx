@@ -1,4 +1,3 @@
-import { getTranslations } from "next-intl/server";
 import { AppShell } from "@/components/layout/app-shell";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -54,11 +53,6 @@ export default async function DiscoveryAppLayout({ children }: LayoutProps<"/[lo
         role: user.role,
         company: buyer?.companyName ?? supplier?.companyName ?? "NusaSource",
       }}
-      footerLink={
-        supplier?.slug
-          ? { href: `/suppliers/${supplier.slug}`, label: (await getTranslations("AppNav"))("publicProfile") }
-          : undefined
-      }
     >
       {children}
     </AppShell>

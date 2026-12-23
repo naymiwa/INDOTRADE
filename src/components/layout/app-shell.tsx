@@ -20,7 +20,6 @@ type Props = {
     company: string;
   };
   badges?: Partial<Record<AppNavItem["label"], number>>;
-  footerLink?: { href: string; label: string };
   children: ReactNode;
 };
 
@@ -29,11 +28,17 @@ export async function AppShell({
   items,
   user,
   badges,
-  footerLink,
   children,
 }: Props) {
   const t = await getTranslations("AppNav");
   const tn = await getTranslations("Nav");
+  // The account summary links to the role's own profile page.
+  const profile =
+    user.role === "BUYER"
+      ? { href: "/buyer/profile", label: t("profile") }
+      : user.role === "SUPPLIER"
+        ? { href: "/supplier/profile", label: t("companyProfile") }
+        : null;
   return (
     <div className="flex min-h-screen">
       {/* Outer aside stretches the full page height (background); the inner panel stays in view. */}
@@ -45,24 +50,33 @@ export async function AppShell({
             <AppSidebarNav items={items} badges={badges} />
           </nav>
           <div className="space-y-1 border-t border-line pt-4 text-sm">
-            {footerLink && (
-              <Link
-                href={footerLink.href}
-                className="flex items-center justify-between rounded-lg px-3 py-2 text-bark-700 hover:bg-surface-2"
-              >
-                {footerLink.label}{" "}
-                <ArrowUpRight className="size-4" aria-hidden />
-              </Link>
-            )}
-            {/* Account summary + sign-out share one row, styled like the icon buttons. */}
-            <div className="flex items-center gap-2 px-2 pb-1 pt-2">
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-sage-400 text-xs font-bold text-bark-900">
-                {user.company.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("")}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-semibold text-ink">{user.company}</p>
-                <p className="text-xs text-muted">{tn(`account_${user.role}`)}</p>
-              </div>
+            {/* Account summary links to the role's profile; sign-out sits beside it. */}
+            <div className="flex items-center gap-1 px-1 pb-1 pt-2">
+              {profile ? (
+                <Link
+                  href={profile.href}
+                  aria-label={profile.label}
+                  className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-surface-2"
+                >
+                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-sage-400 text-xs font-bold text-bark-900">
+                    {user.company.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("")}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[13px] font-semibold text-ink">{user.company}</span>
+                    <span className="block text-xs text-muted">{tn(`account_${user.role}`)}</span>
+                  </span>
+                </Link>
+              ) : (
+                <div className="flex min-w-0 flex-1 items-center gap-2.5 p-1.5">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-sage-400 text-xs font-bold text-bark-900">
+                    {user.company.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("")}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[13px] font-semibold text-ink">{user.company}</span>
+                    <span className="block text-xs text-muted">{tn(`account_${user.role}`)}</span>
+                  </span>
+                </div>
+              )}
               <form action={signOut}>
                 <button
                   type="submit"
