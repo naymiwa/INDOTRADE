@@ -41,6 +41,15 @@ test.describe("authentication", () => {
     await expect(page).toHaveURL(/\/en\/buyer\/dashboard$/);
   });
 
+  test("sign-in panel cross-fades product photos behind its text", async ({ page }) => {
+    await page.goto("/en/login");
+    const active = page.getByTestId("auth-slideshow").locator('img[data-active="true"]');
+    await expect(page.getByRole("heading", { name: "Source from Indonesia with clear information" })).toBeInViewport();
+    await expect(page.getByTestId("auth-slideshow").locator("img")).toHaveCount(3);
+    const first = await active.getAttribute("src");
+    await expect.poll(() => active.getAttribute("src"), { timeout: 8000 }).not.toBe(first);
+  });
+
   test("invalid credentials are rejected without creating a session", async ({ page, context }) => {
     await page.goto("/en/login");
     await submitLogin(page, DEMO_ACCOUNTS.buyer.email, "WrongPassword123");

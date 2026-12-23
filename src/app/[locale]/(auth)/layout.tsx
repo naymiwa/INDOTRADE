@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AuthSlideshow } from "@/components/layout/auth-slideshow";
 import { Logo } from "@/components/layout/logo";
 import { LanguageSwitcher } from "@/components/navigation/language-switcher";
 import { redirect } from "@/i18n/navigation";
@@ -24,13 +25,13 @@ export default async function AuthLayout({ children }: LayoutProps<"/[locale]">)
           {children}
         </main>
       </div>
-      <aside className="relative hidden overflow-hidden bg-bark-800 p-12 text-white lg:flex lg:flex-col lg:justify-end">
-        <div aria-hidden className="absolute -right-24 -top-24 size-96 rounded-full bg-sage-400/25 blur-2xl" />
-        <div aria-hidden className="absolute -left-16 top-1/3 size-64 rounded-full bg-sun-400/15 blur-2xl" />
+      {/* Sticky, so the text stays in view beside a long form. */}
+      <aside className="sticky top-0 hidden h-screen overflow-hidden bg-bark-800 p-12 text-white lg:flex lg:flex-col lg:justify-end">
+        <AuthSlideshow />
         <div className="relative">
           <h2 className="text-3xl font-semibold leading-tight tracking-tight">{t("asideTitle")}</h2>
           <ul className="mt-8 space-y-4">
-            {[t("asidePoint1"), t("asidePoint2"), t("asidePoint3")].map((p) => (
+            {[t("asidePoint1"), t("asidePoint2")].map((p) => (
               <li key={p} className="flex items-start gap-3 text-white/90">
                 <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-sage-400 text-bark-900">
                   <Check className="size-4" aria-hidden />

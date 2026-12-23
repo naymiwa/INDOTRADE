@@ -163,9 +163,12 @@ test.describe("public discovery", () => {
 
     await expect(page.getByRole("heading", { name: "Company overview" })).toBeVisible();
     await expect(page.locator("#products")).toBeVisible();
-    await expect(
-      page.locator("#products").getByRole("heading", { name: "Organic Granulated Coconut Sugar" }),
-    ).toBeVisible();
+    // Each product is a compact row; its details open on click.
+    const product = page.locator("#products details").filter({ hasText: "Organic Granulated Coconut Sugar" });
+    await expect(product.getByText("Organic Granulated Coconut Sugar", { exact: true })).toBeVisible();
+    await expect(product.getByText("Monthly capacity", { exact: true })).toBeHidden();
+    await product.locator("summary").click();
+    await expect(product.getByText("Monthly capacity", { exact: true })).toBeVisible();
     await expect(page.locator("#capabilities")).toBeVisible();
     await expect(page.locator("#documents")).toBeVisible();
 
