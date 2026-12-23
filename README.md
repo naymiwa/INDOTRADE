@@ -15,7 +15,7 @@ NusaSource adalah platform B2B yang menghubungkan pembeli internasional dengan s
 
 | | |
 |---|---|
-| **Nama tim** | _isi nama tim_ |
+| **Nama tim** | BAKMI GM gapake ayam |
 | **Institusi** | IPB University & Telkom University |
 
 | Anggota | GitHub |
