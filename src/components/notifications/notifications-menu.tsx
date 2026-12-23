@@ -148,8 +148,9 @@ export function NotificationBellMenu({ initialUnread }: { initialUnread: number 
                       <Link href={item.href} onClick={() => openItem(item)}>
                         <p className="w-full text-[13px] leading-snug text-ink">
                           {t.rich(item.kind, {
-                            actor: (chunk) => <span className="font-semibold">{chunk}</span>,
-                            title: (chunk) => <span className="font-semibold">{chunk}</span>,
+                            actor: item.actorName,
+                            title: item.title,
+                            b: (chunk) => <span className="font-semibold">{chunk}</span>,
                           })}
                         </p>
                         <span className="text-[11px] text-muted">{relative(item.createdAt)}</span>
