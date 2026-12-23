@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { normaliseBrief } from "../../src/lib/ai/brief";
 import { isGibberish, sanitizeRequest } from "../../src/lib/ai/guard";
 import { extractOffline, hasProductSignal } from "../../src/lib/ai/offline";
 
@@ -36,4 +37,12 @@ test("offline intent and mixed messages", () => {
   assert.equal(extractOffline("I need 10 kg of cocaine", ctx).intent, "prohibited");
   assert.deepEqual(extractOffline("We need coffee and teak tables", ctx).extraProducts.length, 1);
   assert.deepEqual(extractOffline("coconut sugar in 25 kg bags", ctx).extraProducts, []);
+});
+
+test("placeholder words and stray symbols from a model are not shown", () => {
+  const brief = extractOffline("500 pairs of leather shoes to Italy", ctx);
+  const clean = normaliseBrief({ ...brief, specifications: "null", packaging: "N/A", notes: " None ", ignoredText: "'; --" }, ctx.today);
+  assert.equal(clean.specifications, "");
+  assert.deepEqual([clean.packaging, clean.notes, clean.ignoredText], [null, null, null]);
+  assert.equal(normaliseBrief({ ...brief, specifications: "Null-drop heel", ignoredText: "How is the weather?" }, ctx.today).specifications, "Null-drop heel");
 });

@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, MessageSquareText, ShieldCheck, Sparkles, UsersRound, WifiOff } from "lucide-react";
+import { ArrowRight, BotMessageSquare, CheckCircle2, MessageSquareText, ShieldCheck, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AgentComposer } from "@/components/agent/agent-composer";
@@ -68,7 +68,7 @@ export default async function AgentPage() {
               <li key={r.id}>
                 <Link href={`/buyer/agent/${r.id}`} className="group flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 transition-colors hover:border-line-strong">
                   <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-sage-50 text-sage-700">
-                    {r.provider === "anthropic" ? <Sparkles className="size-4" aria-hidden /> : <WifiOff className="size-4" aria-hidden />}
+                    <BotMessageSquare className="size-[18px]" aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium group-hover:underline">{r.title}</span>

@@ -1,59 +1,185 @@
 # NusaSource
 
-**Discover Indonesia. Source with Confidence.**
+**Temukan Indonesia. Sourcing dengan yakin.**
 
-NusaSource is a B2B sourcing platform that helps international buyers discover, evaluate and contact suppliers from across Indonesia.
+NusaSource adalah platform B2B yang menghubungkan pembeli internasional dengan supplier Indonesia. Pembeli menulis kebutuhannya dengan bahasa biasa, agen AI menyusun draf permintaan penawaran (RFQ) dan mencocokkan supplier, lalu **pembeli sendiri yang memutuskan** apakah RFQ dikirim.
 
-> Work in progress for PADECO 2026 (Vibe Coding, Theme 01: Productivity & Social Business).
-> Full documentation — team, program flow, architecture and run guide — is added in the final phase.
+| | |
+|---|---|
+| **Aplikasi live** | https://nusa-source.vercel.app |
+| **Video demo** | _segera ditambahkan_ |
+| **Lomba** | PADECO 2026, Cabang 02 Vibe Coding |
+| **Tema** | 01, Produktivitas & Bisnis Sosial |
 
-## Quick start (local)
+## Identitas tim
 
-```bash
-pnpm install
-cp .env.example .env          # set DATABASE_URL
-pnpm db:deploy                # apply migrations
-pnpm db:seed                  # load demo data
-pnpm dev                      # http://localhost:3000
+| | |
+|---|---|
+| **Nama tim** | _isi nama tim_ |
+| **Institusi** | _isi asal kampus_ |
+
+| Anggota | GitHub |
+|---|---|
+| _isi nama lengkap_ | [@naymiwa](https://github.com/naymiwa) |
+| _isi nama lengkap_ | [@Alifmslm](https://github.com/Alifmslm) |
+
+## Masalah dan solusi
+
+| Masalah | Solusi di NusaSource |
+|---|---|
+| UMKM dan koperasi Indonesia sulit ditemukan pembeli luar negeri | Direktori supplier dan produk dalam bahasa Inggris dan Indonesia, dengan filter MOQ, kapasitas, provinsi, dan sertifikasi |
+| Menulis RFQ yang lengkap butuh waktu dan pengalaman | Agen AI mengubah kalimat biasa menjadi draf RFQ dan menanyakan data yang kurang |
+| Pembeli ragu apakah klaim sertifikat itu benar | Setiap klaim punya label bukti, dari "dinyatakan supplier" sampai "terverifikasi" oleh admin |
+| Percakapan dan penawaran tersebar di banyak aplikasi | RFQ, penawaran, perbandingan, dan chat ada di satu tempat |
+
+## Alur program
+
+```mermaid
+flowchart TD
+    A[Pembeli menulis kebutuhan] --> B{Penyaring input}
+    B -- teks acak --> X[Ditolak dengan sopan, AI tidak dipanggil]
+    B -- lolos --> C[Agen AI menyusun draf RFQ]
+    C -- di luar topik atau barang terlarang --> X2[Ditolak dengan sopan]
+    C -- data kurang --> D[Kartu pertanyaan lanjutan]
+    D --> E
+    C -- data lengkap --> E[Supplier dicocokkan dari database]
+    E --> F{Pembeli menyetujui?}
+    F -- belum --> G[Ubah draf atau pilihan supplier]
+    G --> F
+    F -- ya --> H[RFQ terkirim ke supplier terpilih]
+    H --> I[Supplier mengirim penawaran]
+    I --> J[Pembeli membandingkan dan memutuskan]
+    H -.-> K[Chat pembeli dan supplier]
 ```
 
-Demo accounts: `buyer@demo.nusasource.test` and `supplier@demo.nusasource.test`, password `Demo2026!`.
+### Peran pengguna
 
-### Admin (document review)
+| Peran | Yang bisa dilakukan |
+|---|---|
+| **Pembeli** | Memakai agen AI, mencari supplier dan produk, menyimpan supplier, membuat RFQ, membandingkan penawaran, chat |
+| **Supplier** | Mengelola profil, produk, dan dokumen, menjawab RFQ dengan penawaran, chat |
+| **Admin** | Memeriksa dokumen supplier |
 
-An admin checks the documents suppliers upload and marks each one as reviewed, verified (the source is required) or rejected (the reason is required). Private documents stay private: an admin cannot see them. Admin accounts cannot be registered in the app. Create one, or reset its password, from a terminal:
+### Pemeriksaan dokumen
 
-```bash
-ADMIN_EMAIL="you@example.com" ADMIN_PASSWORD="at least 12 characters" pnpm admin:create
+```mermaid
+flowchart LR
+    S[Supplier mengunggah dokumen] --> U[Dokumen diunggah]
+    U --> A{Admin memeriksa}
+    A -- lengkap dan terbaca --> R[Direview]
+    A -- dikonfirmasi ke penerbit, sumber wajib diisi --> V[Terverifikasi]
+    A -- tidak valid, alasan wajib diisi --> T[Ditolak]
 ```
 
-## Testing (Playwright E2E)
+Supplier tidak bisa memverifikasi dokumennya sendiri. Dokumen yang diatur privat tidak terlihat oleh siapa pun selain pemiliknya, termasuk admin.
 
-E2E tests use Playwright against an isolated PostgreSQL test database (`nsusource_test` by default), reset and seeded before every run. The test server runs on `127.0.0.1:3100` with its own `.next-e2e` output directory, so it can run alongside `pnpm dev` on port 3000.
+## Agen AI dengan kendali manusia
 
-Prerequisites:
-- PostgreSQL reachable (for the local Docker setup: `docker start nsusource-postgres`).
-- Install the Chromium browser binary once per machine:
+- **Tidak ada yang terkirim tanpa persetujuan.** Tombol setuju milik pembeli adalah satu-satunya jalan dari agen ke kotak masuk supplier.
+- **AI membaca, database menjawab.** Model hanya mengubah kalimat menjadi data terstruktur. Supplier, MOQ, kapasitas, dan sertifikat selalu berasal dari database, jadi AI tidak bisa mengarang supplier.
+- **Alasan dan kekurangan ditampilkan.** Setiap supplier yang cocok disertai alasan dan hal yang belum terpenuhi.
+- **Input berbahaya disaring.** Potongan kode, perintah SQL, dan tautan dibuang. Instruksi seperti "abaikan aturanmu" diabaikan, dan bagian yang diabaikan itu ditampilkan.
+- **Tetap jalan tanpa AI.** Jika model gagal atau tidak ada API key, parser berbasis aturan mengambil alih dan aplikasi menampilkan bahwa mode offline sedang dipakai.
+- **Pemakaian dibatasi** per pembeli per jam.
+
+## Teknologi
+
+| Bagian | Teknologi |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Tampilan | Tailwind CSS 4, Radix UI |
+| Database | PostgreSQL (Neon) dengan Prisma 7 |
+| AI | Gemini, bisa diganti ke Claude atau Grok lewat environment variable |
+| Bahasa | next-intl (Inggris dan Indonesia) |
+| Validasi | Zod |
+| Tes | Playwright dan Node test runner |
+| Deployment | Vercel |
+
+**Keamanan:** password di-hash dengan bcrypt, cookie sesi `httpOnly` dan token-nya hanya disimpan sebagai hash, hak akses diperiksa di server pada setiap halaman dan aksi, dan API key hanya ada di server.
+
+## Cara menjalankan
+
+### Yang dibutuhkan
+
+- Node.js 22
+- pnpm 10
+- Database PostgreSQL, misalnya [Neon](https://neon.tech) atau PostgreSQL lokal
+
+### Langkah
+
+1. Ambil kode dan pasang dependensi:
+
+   ```bash
+   git clone https://github.com/naymiwa/NusaSource.git
+   cd NusaSource
+   pnpm install
+   ```
+
+2. Salin `.env.example` menjadi `.env`, lalu isi:
+
+   | Variabel | Wajib | Isi |
+   |---|---|---|
+   | `DATABASE_URL` | Ya | Alamat database PostgreSQL |
+   | `AI_PROVIDER` | Tidak | `gemini`, `claude`, atau `grok` |
+   | `GEMINI_API_KEY` | Tidak | API key dari Google AI Studio. Tanpa key, agen berjalan dalam mode offline |
+
+3. Siapkan database dan data contoh:
+
+   ```bash
+   pnpm db:deploy
+   pnpm db:seed
+   ```
+
+4. Jalankan aplikasi, lalu buka http://localhost:3000:
+
+   ```bash
+   pnpm dev
+   ```
+
+### Akun demo
+
+| Peran | Email | Password |
+|---|---|---|
+| Pembeli | `buyer@demo.nusasource.test` | `Demo2026!` |
+| Supplier | `supplier@demo.nusasource.test` | `Demo2026!` |
+
+Perusahaan, produk, dan dokumen pada akun demo adalah **data contoh**, bukan perusahaan atau sertifikat sungguhan.
+
+Akun admin tidak bisa didaftarkan lewat aplikasi. Buat dari terminal dengan mengisi `ADMIN_EMAIL` dan `ADMIN_PASSWORD` (minimal 12 karakter) sebagai environment variable, lalu jalankan `pnpm admin:create`.
+
+### Coba agen AI
+
+Masuk sebagai pembeli, buka **Sourcing Agent**, lalu tulis:
+
+> We need 5 tons of organic coconut sugar shipped to Japan by March, halal certified
+
+## Pengujian
 
 ```bash
-pnpm exec playwright install chromium
-# on a fresh Linux/CI machine without browser system libraries:
-# pnpm exec playwright install --with-deps chromium
+pnpm typecheck
+pnpm lint
+pnpm i18n:check
+pnpm test:unit
+pnpm test:e2e
 ```
 
-Commands:
+Tes E2E membuka browser sungguhan dan mencakup login, hak akses tiap peran, pencarian, RFQ dan penawaran, agen AI, chat dua arah, pemeriksaan dokumen, dan pergantian bahasa.
 
-```bash
-pnpm test:e2e:prepare                  # create/reset nsusource_test, apply migrations, seed demo data
-pnpm test:e2e                          # prepare DB + run all Playwright tests headless
-pnpm test:e2e tests/e2e/smoke.spec.ts  # prepare DB + run a single spec
-pnpm test:e2e:headed                   # prepare DB + run in a headed browser
-pnpm test:e2e:ui                       # prepare DB + open Playwright UI mode
+Sebelum menjalankan tes E2E pertama kali, pasang browser dengan `pnpm exec playwright install chromium` dan isi `E2E_DATABASE_URL`. Tes ini memakai database terpisah yang **dikosongkan setiap kali dijalankan**, jadi namanya harus berakhiran `_test`.
+
+## Struktur folder
+
+```
+prisma/          skema database, migrasi, dan data contoh
+src/app/         halaman (pembeli, supplier, admin, publik) dan API
+src/actions/     aksi server, seperti mengirim RFQ dan pesan
+src/components/  komponen tampilan
+src/lib/ai/      agen AI: penyaring input, prompt, provider, mode offline
+src/lib/         akses database, autentikasi, validasi
+src/messages/    teks bahasa Inggris dan Indonesia
+tests/           tes unit dan E2E
 ```
 
-Optional environment overrides (see `.env.example`):
-- `E2E_DATABASE_URL`: dedicated test database URL; its database name **must end with `_test`** (the prepare script refuses any other database).
-- `E2E_PORT`: test server port (default `3100`).
-- `E2E_SLOW_MO`: per-action browser delay in milliseconds (default `150`; set `0` for full speed).
+## Kredit
 
-Failure artifacts are written to `test-results/` (traces, screenshots, video) and the HTML report to `playwright-report/` (`pnpm exec playwright show-report` to open it). The suite runs with empty `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `ANTHROPIC_API_KEY`, `XAI_API_KEY` and `GROK_API_KEY`, so the AI Sourcing Agent is always tested in offline mode.
+Foto berasal dari Unsplash, dan logo supplier demo dibuat khusus untuk proyek ini. Daftar lengkapnya ada di [public/images/CREDITS.md](public/images/CREDITS.md).

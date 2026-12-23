@@ -43,6 +43,24 @@
     "yes": "Yes",
     "no": "No"
   },
+  "Notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all as read",
+    "inbox": "Inbox",
+    "archived": "Archived",
+    "empty": "No notifications yet. Activity on your RFQs and quotations will appear here.",
+    "emptyArchived": "Archived notifications will appear here.",
+    "unread": "Unread",
+    "archive": "Archive",
+    "restore": "Restore",
+    "justNow": "Just now",
+    "quote_received": "{actor} sent a quotation for {title}",
+    "invite_received": "{actor} invited you to quote on {title}",
+    "invite_declined": "{actor} declined the invitation for {title}",
+    "quote_shortlisted": "{actor} shortlisted your quotation for {title}",
+    "quote_accepted": "{actor} accepted your quotation for {title}",
+    "quote_declined": "{actor} declined your quotation for {title}"
+  },
   "Nav": {
     "main": "Main navigation",
     "skipToContent": "Skip to main content",
@@ -546,8 +564,11 @@
     "products": "Products",
     "documents": "Documents",
     "incomingRfqs": "Incoming RFQs",
-    "publicProfile": "View public profile",
     "workspace": "Workspace",
+    "section_general": "General",
+    "section_directory": "Directory",
+    "section_catalog": "Catalog",
+    "section_account": "Account",
     "backToSite": "Back to website",
     "reviewQueue": "Document review"
   },

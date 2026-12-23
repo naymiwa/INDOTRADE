@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- cover photos come from our own /api/files route or /public */
-import { ExternalLink, MapPin, MessageSquare, Pencil, Send } from "lucide-react";
+import { ArrowLeft, ExternalLink, MapPin, MessageSquare, Pencil, Send } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -93,12 +93,21 @@ export default async function SupplierPage({ params }: Props) {
 
   return (
     <div>
-      {/* Hero scrolls away; the section nav + primary CTA stay pinned right under the header. */}
-      <div>
-        <Breadcrumbs
-          label={tc("breadcrumb")}
-          items={[{ label: tc("home"), href: "/" }, { label: tn("discoverSuppliers"), href: "/suppliers" }, { label: profile.companyName }]}
-        />
+      {/* Hero scrolls away: a bordered white card. Flush with the shell header by
+          default; the canvas gap returns only on very wide viewports (≥1500px). */}
+      <div className="-mx-4 -mt-8 rounded-t-3xl border border-line bg-surface px-4 pb-6 pt-3 sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-10 lg:px-10 min-[1500px]:mt-0 lg:min-[1500px]:mt-0">
+        <Link
+          href="/suppliers"
+          className="-ml-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-bark-700 transition-colors hover:bg-surface-2 hover:text-ink"
+        >
+          <ArrowLeft className="size-4" aria-hidden /> {tc("back")}
+        </Link>
+        <div className="mt-2">
+          <Breadcrumbs
+            label={tc("breadcrumb")}
+            items={[{ label: tc("home"), href: "/" }, { label: tn("discoverSuppliers"), href: "/suppliers" }, { label: profile.companyName }]}
+          />
+        </div>
         {/* Cover: the supplier's first product photo, else the category photo. */}
         <div className="relative mt-6 h-40 overflow-hidden rounded-3xl bg-surface-2 md:h-56">
           <img
@@ -134,7 +143,7 @@ export default async function SupplierPage({ params }: Props) {
       </div>
 
       {/* Sticky head: scroll-spy section nav + persistent start-sourcing CTA. */}
-      <div className="sticky top-16 z-20 -mx-4 border-b border-line bg-canvas/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-canvas/85 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+      <div className="sticky top-16 z-20 -mx-4 border-b border-line bg-surface/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-surface/85 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
         <div className="flex h-14 items-center gap-3">
           <SectionNav sections={sections} ariaLabel={t("sections")} />
           {stickyCta && <div className="shrink-0">{stickyCta}</div>}
@@ -184,7 +193,7 @@ export default async function SupplierPage({ params }: Props) {
             {profile.products.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-line-strong bg-surface p-6 text-sm text-muted">{t("noProducts")}</p>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {profile.products.map((p) => (
                   <ProductRow key={p.id} product={p} />
                 ))}

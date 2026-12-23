@@ -11,33 +11,34 @@ export function dashboardPathFor(role: Role) {
 
 export type AppNavItem = {
   href: string;
-  label: "overview" | "findSuppliers" | "findProducts" | "rfqs" | "saved" | "messages" | "agent" | "profile" | "companyProfile" | "products" | "documents" | "incomingRfqs" | "reviewQueue";
-  icon: "home" | "store" | "packageSearch" | "file" | "bookmark" | "message" | "sparkles" | "user" | "building" | "package" | "folder" | "inbox" | "shield";
+  label: "overview" | "findSuppliers" | "findProducts" | "rfqs" | "messages" | "agent" | "profile" | "companyProfile" | "products" | "documents" | "incomingRfqs" | "reviewQueue";
+  icon: "home" | "store" | "packageSearch" | "file" | "message" | "sparkles" | "user" | "building" | "package" | "folder" | "inbox" | "shield";
   exact?: boolean;
+  /** Labeled sidebar section; items must stay ordered by group. */
+  group: "general" | "directory" | "catalog" | "account";
 };
 
 export const BUYER_NAV: AppNavItem[] = [
-  { href: "/buyer/dashboard", label: "overview", icon: "home", exact: true },
-  { href: "/buyer/agent", label: "agent", icon: "sparkles" },
-  { href: "/buyer/rfqs", label: "rfqs", icon: "file" },
-  { href: "/buyer/messages", label: "messages", icon: "message" },
-  { href: "/buyer/saved", label: "saved", icon: "bookmark" },
-  { href: "/suppliers", label: "findSuppliers", icon: "store" },
-  { href: "/products", label: "findProducts", icon: "packageSearch" },
-  { href: "/buyer/profile", label: "profile", icon: "user" },
+  { href: "/buyer/dashboard", label: "overview", icon: "home", exact: true, group: "general" },
+  { href: "/buyer/agent", label: "agent", icon: "sparkles", group: "general" },
+  { href: "/buyer/rfqs", label: "rfqs", icon: "file", group: "general" },
+  { href: "/buyer/messages", label: "messages", icon: "message", group: "general" },
+  { href: "/suppliers", label: "findSuppliers", icon: "store", group: "directory" },
+  { href: "/products", label: "findProducts", icon: "packageSearch", group: "directory" },
+  { href: "/buyer/profile", label: "profile", icon: "user", group: "account" },
 ];
 
 export const SUPPLIER_NAV: AppNavItem[] = [
-  { href: "/supplier/dashboard", label: "overview", icon: "home", exact: true },
-  { href: "/supplier/rfqs", label: "incomingRfqs", icon: "inbox" },
-  { href: "/supplier/messages", label: "messages", icon: "message" },
-  { href: "/supplier/products", label: "products", icon: "package" },
-  { href: "/supplier/documents", label: "documents", icon: "folder" },
-  { href: "/supplier/profile", label: "companyProfile", icon: "building" },
+  { href: "/supplier/dashboard", label: "overview", icon: "home", exact: true, group: "general" },
+  { href: "/supplier/rfqs", label: "incomingRfqs", icon: "inbox", group: "general" },
+  { href: "/supplier/messages", label: "messages", icon: "message", group: "general" },
+  { href: "/supplier/products", label: "products", icon: "package", group: "catalog" },
+  { href: "/supplier/documents", label: "documents", icon: "folder", group: "catalog" },
+  { href: "/supplier/profile", label: "companyProfile", icon: "building", group: "account" },
 ];
 
 export const ADMIN_NAV: AppNavItem[] = [
-  { href: "/admin/dashboard", label: "overview", icon: "home", exact: true },
-  { href: "/admin/documents", label: "reviewQueue", icon: "shield" },
-  { href: "/suppliers", label: "findSuppliers", icon: "store" },
+  { href: "/admin/dashboard", label: "overview", icon: "home", exact: true, group: "general" },
+  { href: "/admin/documents", label: "reviewQueue", icon: "shield", group: "general" },
+  { href: "/suppliers", label: "findSuppliers", icon: "store", group: "directory" },
 ];
