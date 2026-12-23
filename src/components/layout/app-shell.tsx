@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 import type { AppNavItem, Role } from "@/lib/navigation";
 import { AppMobileNav } from "./app-mobile-nav";
 import { AppSidebarNav } from "./app-sidebar";
+import { SavedSuppliersLink } from "./saved-suppliers-link";
 import { Logo } from "./logo";
 
 type Props = {
@@ -106,10 +107,12 @@ export async function AppShell({
             {tn("skipToContent")}
           </a>
           <AppMobileNav items={items} badges={badges} />
+          {/* Phones show the mark only, so the header icons fit. */}
           <div className="lg:hidden">
-            <Logo />
+            <Logo className="max-sm:[&>span]:hidden" />
           </div>
           <div className="ml-auto flex items-center gap-2">
+            {user.role === "BUYER" && <SavedSuppliersLink />}
             <NotificationBell />
             <LanguageSwitcher className="hidden sm:inline-flex" />
             <UserMenu name={user.name} email={user.email} role={user.role} />

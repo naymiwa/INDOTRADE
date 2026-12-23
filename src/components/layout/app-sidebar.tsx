@@ -1,12 +1,12 @@
 "use client";
 
-import { Bookmark, Building2, FileText, Folder, Home, Inbox, MessageSquare, Package, PackageSearch, ShieldCheck, Sparkles, Store, UserRound } from "lucide-react";
+import { Building2, FileText, Folder, Home, Inbox, MessageSquare, Package, PackageSearch, ShieldCheck, Sparkles, Store, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { AppNavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils/cn";
 
-const ICONS = { home: Home, store: Store, packageSearch: PackageSearch, file: FileText, bookmark: Bookmark, message: MessageSquare, sparkles: Sparkles, user: UserRound, building: Building2, package: Package, folder: Folder, inbox: Inbox, shield: ShieldCheck };
+const ICONS = { home: Home, store: Store, packageSearch: PackageSearch, file: FileText, message: MessageSquare, sparkles: Sparkles, user: UserRound, building: Building2, package: Package, folder: Folder, inbox: Inbox, shield: ShieldCheck };
 
 export function AppSidebarNav({ items, onNavigate, badges = {} }: { items: AppNavItem[]; onNavigate?: () => void; badges?: Partial<Record<AppNavItem["label"], number>> }) {
   const t = useTranslations("AppNav");

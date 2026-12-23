@@ -11,8 +11,8 @@ export function dashboardPathFor(role: Role) {
 
 export type AppNavItem = {
   href: string;
-  label: "overview" | "findSuppliers" | "findProducts" | "rfqs" | "saved" | "messages" | "agent" | "profile" | "companyProfile" | "products" | "documents" | "incomingRfqs" | "reviewQueue";
-  icon: "home" | "store" | "packageSearch" | "file" | "bookmark" | "message" | "sparkles" | "user" | "building" | "package" | "folder" | "inbox" | "shield";
+  label: "overview" | "findSuppliers" | "findProducts" | "rfqs" | "messages" | "agent" | "profile" | "companyProfile" | "products" | "documents" | "incomingRfqs" | "reviewQueue";
+  icon: "home" | "store" | "packageSearch" | "file" | "message" | "sparkles" | "user" | "building" | "package" | "folder" | "inbox" | "shield";
   exact?: boolean;
   /** Labeled sidebar section; items must stay ordered by group. */
   group: "general" | "directory" | "catalog" | "account";
@@ -23,7 +23,6 @@ export const BUYER_NAV: AppNavItem[] = [
   { href: "/buyer/agent", label: "agent", icon: "sparkles", group: "general" },
   { href: "/buyer/rfqs", label: "rfqs", icon: "file", group: "general" },
   { href: "/buyer/messages", label: "messages", icon: "message", group: "general" },
-  { href: "/buyer/saved", label: "saved", icon: "bookmark", group: "general" },
   { href: "/suppliers", label: "findSuppliers", icon: "store", group: "directory" },
   { href: "/products", label: "findProducts", icon: "packageSearch", group: "directory" },
   { href: "/buyer/profile", label: "profile", icon: "user", group: "account" },
