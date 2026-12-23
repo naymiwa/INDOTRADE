@@ -1,6 +1,8 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, LogOut } from "lucide-react";
 import type { ReactNode } from "react";
+import { signOut } from "@/actions/auth";
 import { getTranslations } from "next-intl/server";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { LanguageSwitcher } from "@/components/navigation/language-switcher";
 import { UserMenu } from "@/components/navigation/user-menu";
 import { Link } from "@/i18n/navigation";
@@ -38,12 +40,6 @@ export async function AppShell({
       <aside className="hidden w-64 shrink-0 border-r border-line bg-surface lg:block">
         <div className="sticky top-0 flex h-screen flex-col px-4 py-5">
           <Logo className="px-2" />
-          <div className="mt-6 rounded-xl bg-surface-2 px-3 py-2.5">
-            <p className="truncate text-sm font-semibold">{user.company}</p>
-            <p className="text-xs text-muted">
-              {tn(`account_${user.role}`)}
-            </p>
-          </div>
           <nav aria-label={t("workspace")} className="mt-6 flex-1">
             <AppSidebarNav items={items} badges={badges} />
           </nav>
@@ -63,6 +59,22 @@ export async function AppShell({
             >
               {t("backToSite")} <ArrowUpRight className="size-4" aria-hidden />
             </Link>
+            {/* Account summary + sign-out live at the bottom, next to the exit links. */}
+            <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-semibold text-ink">{user.company}</p>
+                <p className="text-xs text-muted">{tn(`account_${user.role}`)}</p>
+              </div>
+              <form action={signOut}>
+                <button
+                  type="submit"
+                  aria-label={tn("signOut")}
+                  className="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+                >
+                  <LogOut className="size-4" aria-hidden />
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       </aside>
@@ -80,6 +92,7 @@ export async function AppShell({
             <Logo />
           </div>
           <div className="ml-auto flex items-center gap-2">
+            <NotificationBell />
             <LanguageSwitcher className="hidden sm:inline-flex" />
             <UserMenu name={user.name} email={user.email} role={user.role} />
           </div>
